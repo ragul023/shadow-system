@@ -23,7 +23,9 @@ A private, Solo Leveling-inspired personal life progression RPG powered by React
    - `DATABASE_URL`
    - `SESSION_SECRET` (64+ random characters)
    - `OWNER_EMAIL` (optional; when `REGISTRATION_OPEN=false`, restricts registration to this email)
-   - `OWNER_SETUP_TOKEN` (required to create the initial owner account or register the configured owner)
+   - `OWNER_PASSWORD` (optional; when set with `OWNER_EMAIL`, creates the owner account on first server startup only; configure it as a secret in the hosting dashboard)
+   - `OWNER_NAME` (optional; defaults to `Sung Jinwoo`)
+   - `OWNER_SETUP_TOKEN` (required for initial owner registration when automatic owner provisioning is not configured)
    - `REGISTRATION_OPEN` (set to `true` to allow account registration beyond the initial owner)
 3. **Install dependencies**:
    ```bash
@@ -52,9 +54,16 @@ A private, Solo Leveling-inspired personal life progression RPG powered by React
 ## Accounts
 
 - Accounts use email and passwords (minimum 12 characters); passwords are stored as scrypt hashes.
-- Set `OWNER_SETUP_TOKEN` to a long random secret before creating the owner account. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. The setup key is required for the initial account and configured owner registrations; ordinary signups do not need it when `REGISTRATION_OPEN=true`.
+- To provision the owner automatically on a fresh hosted database, set `OWNER_EMAIL`, `OWNER_PASSWORD`, and optionally `OWNER_NAME` in the server's environment. Startup creates that account and its Hunter data only if the email is not already present. Subsequent deploys preserve the account, password, and progression; this is not a database reset. Never put the real password in source control. If the owner account already exists, startup will not change its password.
+- If you are not using automatic owner provisioning, set `OWNER_SETUP_TOKEN` to a long random secret before creating the owner account. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. The setup key is required for the initial account and configured owner registrations; ordinary signups do not need it when `REGISTRATION_OPEN=true`.
 - With `REGISTRATION_OPEN=false`, registration is restricted to the configured `OWNER_EMAIL` (or to the first account if no owner email is configured). Use `REGISTRATION_OPEN=true` to allow public registration.
 - Existing Google-authenticated owner accounts can be migrated by choosing Register with the same owner email and `OWNER_SETUP_TOKEN`. Other existing accounts can set a password from Settings while their session is active. There is no email-based password reset configured.
+
+## Hosted Frontend
+
+- When deploying the Vite frontend separately from the Express API (for example, frontend on Vercel and API on Render), set the frontend build variable `VITE_API_BASE_URL` to the API's public origin, such as `https://your-api-host.example`. Do not append `/api`. The frontend then calls endpoints like `/api/auth/me` on that server rather than on the static frontend host.
+- For separate frontend/API hosts, also set the API's `CORS_ORIGINS` to the exact frontend origin. Because session cookies cross origins, use HTTPS and set `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none`.
+- For a Vercel SPA deployment, set the project output directory to `client/dist`. A platform-level `NOT_FOUND` response with a Vercel trace ID means the requested URL did not resolve to a deployed page or function; API endpoints must use the Express API origin.
 
 ## Testing & Verification
 

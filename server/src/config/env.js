@@ -46,6 +46,8 @@ export const env = {
   ownerEmail: (process.env.OWNER_EMAIL || process.env.OWNER_GOOGLE_EMAIL || '')
     .trim()
     .toLowerCase(),
+  ownerPassword: process.env.OWNER_PASSWORD || '',
+  ownerName: process.env.OWNER_NAME || 'Sung Jinwoo',
   ownerSetupToken: process.env.OWNER_SETUP_TOKEN || '',
   aiProvider: (process.env.AI_PROVIDER || 'none').toLowerCase(),
   aiApiKey: process.env.AI_API_KEY || '',
