@@ -21,7 +21,8 @@ export const env = {
   corsOrigins: (process.env.CORS_ORIGINS || '')
     .split(',')
     .map((s) => s.trim())
-    .filter(Boolean),
+    .filter(Boolean)
+    .concat('https://jinwoo-rose.vercel.app'),
   allowLanOrigins: parseBool(
     process.env.ALLOW_LAN_ORIGINS,
     process.env.NODE_ENV !== 'production'

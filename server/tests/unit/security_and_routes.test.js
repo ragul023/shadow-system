@@ -50,5 +50,6 @@ test('LAN CORS policy allows private Wi-Fi origins and blocks unknown public ori
   assert.equal(isAllowedOrigin('http://localhost:5173'), true);
   assert.equal(isAllowedOrigin('http://192.168.1.42:5173'), true);
   assert.equal(isAllowedOrigin('http://10.0.0.15:5173'), true);
+  assert.equal(isAllowedOrigin('https://jinwoo-rose.vercel.app'), true);
   assert.equal(isAllowedOrigin('https://evil-domain.example.com'), false);
 });

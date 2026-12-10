@@ -35,7 +35,13 @@ export function AuthProvider({ children }) {
     async (path, payload) => {
       const data = await api.post(path, payload);
       setCsrfToken(data.csrfToken);
-      return refreshAuth();
+      const user = await refreshAuth();
+      if (!user) {
+        throw new Error(
+          'Login was accepted, but the session could not be confirmed. Refresh the page and try again.'
+        );
+      }
+      return user;
     },
     [refreshAuth]
   );
