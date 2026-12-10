@@ -17,6 +17,7 @@ export const env = {
   host: process.env.HOST || '0.0.0.0',
   port: Number(process.env.PORT || 4000),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  renderExternalUrl: (process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, ''),
   corsOrigins: (process.env.CORS_ORIGINS || '')
     .split(',')
     .map((s) => s.trim())
@@ -28,7 +29,10 @@ export const env = {
   databaseUrl:
     process.env.DATABASE_URL ||
     'postgresql://postgres:postgres@localhost:5432/shadow_system',
-  pgSsl: parseBool(process.env.PG_SSL, false),
+  pgSsl: parseBool(
+    process.env.PG_SSL,
+    /render\.com|sslmode=require/i.test(process.env.DATABASE_URL || '')
+  ),
   sessionSecret:
     process.env.SESSION_SECRET ||
     'dev-only-shadow-system-secret-change-in-production',

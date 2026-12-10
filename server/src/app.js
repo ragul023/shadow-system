@@ -1,7 +1,10 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
+import fs from 'fs';
 import helmet from 'helmet';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -38,7 +41,11 @@ const LAN_ORIGIN_REGEX =
 
 export function isAllowedOrigin(origin) {
   if (!origin) return true;
-  if (origin === env.clientOrigin || env.corsOrigins.includes(origin)) {
+  if (
+    origin === env.clientOrigin ||
+    (env.renderExternalUrl && origin === env.renderExternalUrl) ||
+    env.corsOrigins.includes(origin)
+  ) {
     return true;
   }
   if (env.allowLanOrigins && LAN_ORIGIN_REGEX.test(origin)) {
@@ -47,6 +54,9 @@ export function isAllowedOrigin(origin) {
   return false;
 }
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CLIENT_DIST_DIR = path.resolve(__dirname, '../../client/dist');
+
 export function createApp() {
   const app = express();
 
@@ -54,6 +64,17 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: ["'self'", 'https:'],
+          mediaSrc: ["'self'", 'data:', 'blob:'],
+        },
+      },
     })
   );
   app.use(
@@ -103,6 +124,16 @@ export function createApp() {
   app.use('/api/sync', syncRoutes);
   app.use('/api/settings', settingsRoutes);
   app.use('/api/backup', backupRoutes);
+
+  // Serve built React frontend in single-service deployments (e.g. Render)
+  const clientIndex = path.join(CLIENT_DIST_DIR, 'index.html');
+  if (fs.existsSync(clientIndex)) {
+    app.use(express.static(CLIENT_DIST_DIR));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      return res.sendFile(clientIndex);
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
