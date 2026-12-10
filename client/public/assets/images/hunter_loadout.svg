@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" fill="none">
+  <rect width="900" height="900" fill="#0e151d"/>
+  <circle cx="450" cy="430" r="320" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <circle cx="450" cy="430" r="245" stroke="rgba(255,255,31,0.28)" stroke-width="1.5" stroke-dasharray="8 8"/>
+  <line x1="120" y1="430" x2="780" y2="430" stroke="rgba(255,255,255,0.06)"/>
+  <line x1="450" y1="90" x2="450" y2="790" stroke="rgba(255,255,255,0.06)"/>
+  <!-- Stylized Hunter Armor Figure -->
+  <circle cx="450" cy="195" r="46" fill="#131c26" stroke="#ffffff" stroke-width="2"/>
+  <path d="M430 192 L444 192 M456 192 L470 192" stroke="#ffff1f" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Shoulders & Chest -->
+  <path d="M350 275 L450 250 L550 275 L580 340 L525 360 L515 470 L385 470 L375 360 L320 340 Z" fill="#141f2b" stroke="rgba(255,255,255,0.55)" stroke-width="1.8"/>
+  <polygon points="450,275 495,335 450,435 405,335" fill="#0e151d" stroke="#ffff1f" stroke-width="1.5"/>
+  <!-- Arms & Gauntlets -->
+  <path d="M338 340 L285 480 L322 492 L370 375 Z" fill="#101821" stroke="rgba(255,255,255,0.4)"/>
+  <path d="M562 340 L615 480 L578 492 L530 375 Z" fill="#101821" stroke="rgba(255,255,255,0.4)"/>
+  <!-- Legs & Greaves -->
+  <path d="M390 475 L438 475 L425 715 L370 715 Z" fill="#101821" stroke="rgba(255,255,255,0.38)"/>
+  <path d="M462 475 L510 475 L530 715 L475 715 Z" fill="#101821" stroke="rgba(255,255,255,0.38)"/>
+  <!-- Equipped Blade Silhouette -->
+  <polygon points="602,455 725,275 628,472" fill="#ffff1f"/>
+  <ellipse cx="450" cy="740" rx="190" ry="24" stroke="#ffff1f" stroke-width="1.5" fill="rgba(255,255,31,0.05)"/>
+</svg>

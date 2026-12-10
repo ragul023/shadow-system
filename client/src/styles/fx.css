@@ -1,0 +1,247 @@
+/* ==========================================================================
+   SHADOW SYSTEM MOTION LAYER — Locked 60/120fps GPU-Only Animations
+   ========================================================================== */
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
+/* Backdrop promoted once to its own GPU texture layer */
+.pm-orbs-backdrop {
+  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-amoled-3840x2160-15859.jpg');
+  --pm-backdrop-position: center;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  background:
+    radial-gradient(ellipse at 48% 6%, rgba(32, 99, 164, 0.16), transparent 48%),
+    linear-gradient(180deg, rgba(5, 8, 22, 0.34) 0%, rgba(8, 13, 27, 0.46) 48%, rgba(4, 7, 19, 0.72) 100%),
+    var(--pm-backdrop-image) var(--pm-backdrop-position) / cover no-repeat,
+    #050816;
+  contain: strict;
+}
+
+.pm-orbs-backdrop--opening,
+.pm-orbs-backdrop--quests {
+  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-dope-3840x2160-20241.jpg');
+}
+
+.pm-orbs-backdrop--world {
+  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-8k-3840x2160-14673.jpg');
+}
+
+.pm-orbs-backdrop--dungeons {
+  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-dark-3840x2160-21604.jpg');
+}
+
+.pm-orbs-backdrop--inventory {
+  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-3840x2160-21872.jpg');
+}
+
+@media (max-width: 640px) {
+  .pm-orbs-backdrop {
+    background-position: center, center, var(--pm-backdrop-position), center;
+  }
+
+  .pm-orbs-backdrop--opening,
+  .pm-orbs-backdrop--quests {
+    --pm-backdrop-position: 64% 42%;
+  }
+
+  .pm-orbs-backdrop--world,
+  .pm-orbs-backdrop--dungeons,
+  .pm-orbs-backdrop--inventory,
+  .pm-orbs-backdrop--default {
+    --pm-backdrop-position: center 42%;
+  }
+}
+
+/* Editorial Card (GPU-only, zero backdrop-filter readback) */
+.fx-spotlight-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  background: rgba(11, 20, 38, 0.9);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fx-spotlight-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      var(--spotlight-color, rgba(54, 184, 255, 0.1)),
+      transparent 65%
+    );
+    z-index: 0;
+  }
+
+  .fx-spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+.fx-spotlight-card:hover {
+  border-color: var(--border-strong);
+  background: rgba(13, 24, 46, 0.95);
+}
+
+.fx-spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Crisp Highlight Border */
+.fx-border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pill Shimmer CTA */
+.fx-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--pm-yellow);
+  background: var(--pm-yellow);
+  color: var(--pm-ink);
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.fx-shimmer-btn::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 45%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  pointer-events: none;
+}
+
+.fx-shimmer-btn:hover:not(:disabled)::after {
+  animation: shimmerSweep 0.6s ease forwards;
+}
+
+.fx-shimmer-btn:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.fx-shimmer-btn--shadow,
+.fx-shimmer-btn--gold {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.fx-shimmer-btn--shadow:hover:not(:disabled),
+.fx-shimmer-btn--gold:hover:not(:disabled) {
+  background: var(--pm-yellow);
+  border-color: var(--pm-yellow);
+  color: var(--pm-ink);
+}
+
+/* Custom Crosshair Cursor — pure rAF transform, ZERO transition:transform conflict */
+.pm-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform;
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.14s ease;
+}
+
+.pm-cursor-ring--visible {
+  opacity: 1;
+}
+
+.pm-cursor-ring--link {
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+}
+
+.pm-cursor-ring--view {
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  margin-top: -35px;
+  background: var(--pm-yellow);
+  border-color: var(--pm-yellow);
+  mix-blend-mode: normal;
+  color: var(--pm-ink);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.pm-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.14s ease;
+}
+
+.pm-cursor-dot--visible {
+  opacity: 1;
+}

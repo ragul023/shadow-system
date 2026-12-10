@@ -1,0 +1,22 @@
+{
+  "name": "shadow-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SHADOW SYSTEM - Solo Leveling-inspired personal life progression RPG",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "npm --prefix server run seed",
+    "db:init": "npm --prefix server run db:init",
+    "db:reset": "npm --prefix server run db:reset",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "dependencies": {
+    "lottie": "^0.0.1"
+  }
+}

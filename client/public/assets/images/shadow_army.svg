@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" fill="none">
+  <defs>
+    <radialGradient id="shadowMist" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#ffff1f" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#141e29" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0e151d" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="680" fill="url(#shadowMist)"/>
+  <!-- Background Shadow Legion Silhouettes -->
+  <g fill="#090e14" stroke="rgba(255,255,255,0.22)" stroke-width="1.2">
+    <path d="M210 560 L235 340 L265 290 L295 340 L320 560 Z"/>
+    <path d="M360 560 L385 320 L420 265 L455 320 L480 560 Z"/>
+    <path d="M720 560 L745 320 L780 265 L815 320 L840 560 Z"/>
+    <path d="M880 560 L905 340 L935 290 L965 340 L990 560 Z"/>
+  </g>
+  <!-- Central Commander Silhouette -->
+  <path d="M510 585 L545 265 L600 175 L655 265 L690 585 Z" fill="#070b10" stroke="#ffff1f" stroke-width="1.8"/>
+  <path d="M582 232 L595 236 M618 232 L605 236" stroke="#ffff1f" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M255 318 L275 318 M410 292 L430 292 M770 292 L790 292 M925 318 L945 318" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="600" cy="595" rx="440" ry="34" stroke="rgba(255,255,31,0.35)" stroke-width="1.2" fill="rgba(255,255,31,0.04)"/>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "name": "SHADOW SYSTEM",
+  "short_name": "SHADOW SYS",
+  "description": "Personal Hunter Progression RPG & Command Center",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#36B8FF",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+# SHADOW SYSTEM
+
+A private, Solo Leveling-inspired personal life progression RPG powered by React, Three.js / React Three Fiber, Node.js, Express.js, PostgreSQL, password-based accounts, and an offline-capable PWA sync engine.
+
+## Core Architecture
+
+- **Frontend (`client/`)**: React 18, Vite, React Router, Playmaker-inspired editorial CSS tokens, Framer Motion, GSAP (`ScrollTrigger`), Lottie (`lottie-react`), Rive (`@rive-app/react-canvas`), Recharts, IndexedDB (`idb`), and Service Worker (`public/sw.js`).
+- **Backend (`server/`)**: Node.js, Express.js, PostgreSQL (`pg`), Helmet, CORS, Rate Limiting, scrypt password hashes, HttpOnly/SameSite Cookie Sessions, CSRF double-submit protection, Zod validation, and optional AI Mentor abstraction (OpenAI / Anthropic / Gemini + deterministic offline-capable fallback).
+
+## Prerequisites
+
+- **Node.js** 20+
+- **PostgreSQL** 15+ (tested with PostgreSQL 18)
+
+## Local Setup
+
+1. **Create PostgreSQL database**:
+   ```sql
+   CREATE DATABASE shadow_system;
+   ```
+2. **Configure environment**:
+   Copy `.env.example` to `.env` in `e:\DungeonTracker\.env` and fill in:
+   - `DATABASE_URL`
+   - `SESSION_SECRET` (64+ random characters)
+   - `OWNER_EMAIL` (optional; when `REGISTRATION_OPEN=false`, restricts registration to this email)
+   - `OWNER_SETUP_TOKEN` (required to create the initial owner account or register the configured owner)
+   - `REGISTRATION_OPEN` (set to `true` to allow account registration beyond the initial owner)
+3. **Install dependencies**:
+   ```bash
+   npm install
+   npm --prefix server install
+   npm --prefix client install
+   ```
+4. **Run database migrations & seeds**:
+   ```bash
+   npm run migrate
+   npm run seed
+   ```
+5. **Start development servers**:
+   ```bash
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173` (and `http://<YOUR_LAN_IP>:5173` for mobile devices on the same Wi-Fi)
+   - Backend API: `http://0.0.0.0:4000` (prints all local LAN IPv4 addresses on boot)
+
+## Local Network & Mobile Access
+
+- Backend binds to `0.0.0.0` (`HOST=0.0.0.0`) and automatically allows RFC1918 private LAN CORS origins (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`) when `ALLOW_LAN_ORIGINS=true` (enabled by default in development).
+- Vite binds with `host: true` and proxies `/api` to `http://localhost:4000`, so opening `http://<PC_LAN_IP>:5173` on your phone routes API calls seamlessly with cookies intact.
+- If your phone cannot connect, allow inbound TCP ports `5173` and `4000` in Windows Defender Firewall on your Private network profile.
+
+## Accounts
+
+- Accounts use email and passwords (minimum 12 characters); passwords are stored as scrypt hashes.
+- Set `OWNER_SETUP_TOKEN` to a long random secret before creating the owner account. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. The setup key is required for the initial account and configured owner registrations; ordinary signups do not need it when `REGISTRATION_OPEN=true`.
+- With `REGISTRATION_OPEN=false`, registration is restricted to the configured `OWNER_EMAIL` (or to the first account if no owner email is configured). Use `REGISTRATION_OPEN=true` to allow public registration.
+- Existing Google-authenticated owner accounts can be migrated by choosing Register with the same owner email and `OWNER_SETUP_TOKEN`. Other existing accounts can set a password from Settings while their session is active. There is no email-based password reset configured.
+
+## Testing & Verification
+
+```bash
+npm test
+npm run build
+```
+
+## Visual & Audio Assets
+
+Editorial dark-fantasy SVG artwork lives in `client/public/assets/images/` (`hq_monarch.svg`, `hunter_loadout.svg`, `dungeon_gate.svg`, `boss_arena.svg`, `world_realms.svg`, `shadow_army.svg`). You can replace any of those files with your own `.png` / `.webp` / `.svg` images or drop custom `.riv` / audio tracks into `client/public/assets/`.

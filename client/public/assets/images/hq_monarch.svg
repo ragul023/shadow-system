@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <radialGradient id="hqGlow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#ffff1f" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#1b2a3b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0e151d" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="monolith" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d2b3a"/>
+      <stop offset="100%" stop-color="#090e14"/>
+    </linearGradient>
+    <linearGradient id="bladeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ffff1f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="760" fill="url(#hqGlow)"/>
+  <!-- Perspective Grid Floor -->
+  <g stroke="rgba(255,255,255,0.08)" stroke-width="1">
+    <line x1="600" y1="430" x2="0" y2="760"/>
+    <line x1="600" y1="430" x2="220" y2="760"/>
+    <line x1="600" y1="430" x2="430" y2="760"/>
+    <line x1="600" y1="430" x2="770" y2="760"/>
+    <line x1="600" y1="430" x2="980" y2="760"/>
+    <line x1="600" y1="430" x2="1200" y2="760"/>
+    <line x1="120" y1="560" x2="1080" y2="560"/>
+    <line x1="40" y1="640" x2="1160" y2="640"/>
+  </g>
+  <!-- Obsidian Throne Monoliths -->
+  <polygon points="150,760 220,140 275,180 235,760" fill="url(#monolith)" stroke="rgba(255,255,255,0.16)"/>
+  <polygon points="1050,760 980,140 925,180 965,760" fill="url(#monolith)" stroke="rgba(255,255,255,0.16)"/>
+  <polygon points="310,660 350,220 390,250 370,660" fill="url(#monolith)" stroke="rgba(255,255,255,0.12)"/>
+  <polygon points="890,660 850,220 810,250 830,660" fill="url(#monolith)" stroke="rgba(255,255,255,0.12)"/>
+  <!-- Concentric Rune Halo -->
+  <circle cx="600" cy="310" r="210" stroke="rgba(255,255,31,0.35)" stroke-width="1.5" stroke-dasharray="10 8"/>
+  <circle cx="600" cy="310" r="175" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+  <polygon points="600,115 768,405 432,405" stroke="rgba(255,255,31,0.28)" stroke-width="1.2" fill="none"/>
+  <polygon points="600,490 755,220 445,220" stroke="rgba(255,255,255,0.16)" stroke-width="1" fill="none"/>
+  <!-- Throne Silhouette -->
+  <path d="M490 540 L520 260 L600 185 L680 260 L710 540 Z" fill="#0b1118" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+  <!-- Awakened Hunter Silhouette -->
+  <path d="M600 235 C618 235 630 248 630 266 C630 282 618 295 600 295 C582 295 570 282 570 266 C570 248 582 235 600 235 Z" fill="#101821" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M585 264 L595 264 M605 264 L615 264" stroke="#ffff1f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M552 312 L648 312 L678 515 L624 535 L608 425 L592 425 L576 535 L522 515 Z" fill="#101821" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+  <!-- Flowing Shadow Coat -->
+  <path d="M552 315 L488 565 L555 545 L585 430 M648 315 L712 565 L645 545 L615 430" fill="#090e14" stroke="rgba(255,255,31,0.45)" stroke-width="1.2"/>
+  <!-- Dual Daggers -->
+  <polygon points="670,390 742,320 688,408" fill="url(#bladeGrad)"/>
+  <polygon points="530,390 458,320 512,408" fill="url(#bladeGrad)"/>
+  <!-- Pedestal -->
+  <ellipse cx="600" cy="560" rx="185" ry="26" fill="#0a1016" stroke="#ffff1f" stroke-width="1.5"/>
+  <ellipse cx="600" cy="560" rx="240" ry="38" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+</svg>

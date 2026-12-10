@@ -1,0 +1,55 @@
+:root {
+  --bg-primary: #050816;
+  --bg-secondary: #080d1b;
+  --bg-panel: #0b1426;
+  --bg-panel-alpha: rgba(8, 16, 32, 0.82);
+  --bg-shadow-black: #02040b;
+
+  --pm-yellow: #36b8ff;
+  --pm-ink: #03101d;
+  --holo-blue: #36b8ff;
+  --electric-blue: #9cecff;
+  --shadow-purple: #8b5cf6;
+  --gold: #f5c46b;
+  --success: #5cf2a4;
+  --warning: #ffb84d;
+  --danger: #ff5b6e;
+
+  --text-primary: #edf6ff;
+  --text-secondary: rgba(208, 228, 250, 0.72);
+  --text-muted: rgba(170, 197, 226, 0.48);
+
+  --border-subtle: rgba(122, 176, 224, 0.18);
+  --border-strong: rgba(91, 194, 255, 0.48);
+  --border-purple: rgba(139, 92, 246, 0.48);
+
+  --pm-gutter: clamp(1.25rem, 6.5vw, 7.5rem);
+  --pm-nav-gutter: clamp(1.25rem, 3.8vw, 3.5rem);
+  --topbar-height: 76px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 28px;
+  --space-6: 44px;
+
+  --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Anton', 'Plus Jakarta Sans', sans-serif;
+  --font-script: 'Caveat', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --z-base: 1;
+  --z-nav: 40;
+  --z-sticky: 45;
+  --z-menu: 75;
+  --z-modal: 90;
+  --z-cinematic: 120;
+  --z-toast: 140;
+  --z-cursor: 200;
+}
