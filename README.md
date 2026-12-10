@@ -65,6 +65,17 @@ A private, Solo Leveling-inspired personal life progression RPG powered by React
 - The API explicitly allows the production Vercel origin for CORS. Production cookies are secure; the Vercel rewrite keeps browser requests same-origin so the default `SameSite=Lax` session cookie can be sent.
 - Vercel deployments use the repository-root `vercel.json` when the project Root Directory is the repository root, or `client/vercel.json` when the Root Directory is `client`. Do not combine a `client` Root Directory with commands that use `--prefix client`. A platform-level `NOT_FOUND` response with a Vercel trace ID means the URL did not resolve to a deployed page or function; API endpoints must use the Express API origin.
 
+## Manual Database Reset
+
+Normal server startup initializes a fresh database and preserves existing data. On hosts without shell access, a deliberate one-time reset can be triggered through the service environment:
+
+1. Back up the hosted database first. This permanently deletes existing accounts and progression.
+2. In the backend host's environment settings, set `DB_RESET_TOKEN` to a new random value at least 32 characters long. Keep `OWNER_EMAIL`, `OWNER_PASSWORD`, and `OWNER_NAME` configured.
+3. Redeploy/restart the backend. On startup, the app resets the `public` schema, reapplies migrations, seeds catalogs, and recreates the owner. It records only a hash of the reset token in a separate schema so the same token will not reset the database again on future restarts/deploys.
+4. After confirming the app is initialized, remove `DB_RESET_TOKEN` from the host settings. To intentionally reset again later, set a different random token.
+
+The reset token is a destructive admin control: do not expose it to frontend builds or commit it to source control. The manual `npm run db:reset` command remains available for hosts with shell access.
+
 ## Testing & Verification
 
 ```bash

@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { runMigrations } from './db/migrate.js';
 import { runSeeds } from './db/seed.js';
 import { bootstrapConfiguredOwner } from './db/bootstrapOwner.js';
+import { resetDatabaseOnce } from './db/resetOnStartup.js';
 
 function getLanAddresses() {
   const interfaces = os.networkInterfaces();
@@ -21,9 +22,12 @@ function getLanAddresses() {
 
 async function start() {
   try {
-    await runMigrations();
-    await runSeeds();
-    await bootstrapConfiguredOwner();
+    const resetPerformed = await resetDatabaseOnce();
+    if (!resetPerformed) {
+      await runMigrations();
+      await runSeeds();
+      await bootstrapConfiguredOwner();
+    }
   } catch (err) {
     console.error('[BOOT] Database migration/seed failed:', err.message);
     process.exit(1);

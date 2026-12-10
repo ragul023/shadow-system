@@ -163,9 +163,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   initializeSystem({
     reset: Boolean(args.reset),
     resetHunter: Boolean(args['reset-hunter']),
-    ownerEmail: args['owner-email'] || process.env.INIT_OWNER_EMAIL || '',
-    ownerPassword: args['owner-password'] || process.env.INIT_OWNER_PASSWORD || '',
-    ownerName: args['owner-name'] || process.env.INIT_OWNER_NAME || 'Sung Jin-Woo',
+    ownerEmail: args['owner-email'] || process.env.INIT_OWNER_EMAIL || env.ownerEmail,
+    ownerPassword: args['owner-password'] || process.env.INIT_OWNER_PASSWORD || env.ownerPassword,
+    ownerName: args['owner-name'] || process.env.INIT_OWNER_NAME || env.ownerName,
   })
     .then(() => pool.end())
     .catch((err) => {

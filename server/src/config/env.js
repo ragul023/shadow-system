@@ -30,6 +30,7 @@ export const env = {
   databaseUrl:
     process.env.DATABASE_URL ||
     'postgresql://postgres:postgres@localhost:5432/shadow_system',
+  databaseResetToken: process.env.DB_RESET_TOKEN || '',
   pgSsl: parseBool(
     process.env.PG_SSL,
     /render\.com|sslmode=require/i.test(process.env.DATABASE_URL || '')
