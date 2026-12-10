@@ -19,7 +19,7 @@ class ShadowSoundEngine {
 
   updateSettings(next) {
     this.settings = { ...this.settings, ...next };
-    if (!this.settings.audio_enabled) {
+    if (!this.settings.audio_enabled || !this.settings.autoplay_audio) {
       this.stopAmbience();
     } else if (this.ambienceNodes && this.ctx) {
       this.ambienceNodes.gain.gain.setTargetAtTime(
@@ -27,7 +27,22 @@ class ShadowSoundEngine {
         this.ctx.currentTime,
         0.15
       );
+    } else if (this.currentScene !== 'silent') {
+      this.setSceneAmbience(this.currentScene);
     }
+  }
+
+  async unlock() {
+    const ctx = this._ensureCtx();
+    if (!ctx) return false;
+    if (ctx.state !== 'running') {
+      try {
+        await ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+    return ctx.state === 'running';
   }
 
   _ensureCtx() {
@@ -36,9 +51,6 @@ class ShadowSoundEngine {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
     }
     return this.ctx;
   }
@@ -109,7 +121,7 @@ class ShadowSoundEngine {
   }
 
   setSceneAmbience(sceneName) {
-    if (this.currentScene === sceneName) return;
+    if (this.currentScene === sceneName && this.ambienceNodes) return;
     this.currentScene = sceneName;
     this.stopAmbience();
 

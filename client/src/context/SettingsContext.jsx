@@ -44,6 +44,9 @@ export function SettingsProvider({ children }) {
       soundEngine.updateSettings(next);
       return next;
     });
+    if (patch.audio_enabled === true) {
+      void soundEngine.unlock();
+    }
     try {
       const saved = await api.patch('/settings', patch);
       setSettings((prev) => ({ ...prev, ...saved }));
@@ -52,6 +55,23 @@ export function SettingsProvider({ children }) {
       // queued or handled
     }
   }, []);
+
+  useEffect(() => {
+    if (!settings.audio_enabled) return undefined;
+
+    const unlockAudio = () => {
+      void soundEngine.unlock();
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+
+    window.addEventListener('pointerdown', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+  }, [settings.audio_enabled]);
 
   useEffect(() => {
     const prefersReduced =

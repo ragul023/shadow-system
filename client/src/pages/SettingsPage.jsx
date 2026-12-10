@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useHunter } from '../context/HunterContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { useSync } from '../context/SyncContext.jsx';
+import { soundEngine } from '../audio/soundEngine.js';
 import { api } from '../services/apiClient.js';
 import { HoloPanel } from '../components/common/HoloPanel.jsx';
 
@@ -25,6 +26,7 @@ export function SettingsPage() {
   });
   const [passwordNotice, setPasswordNotice] = useState('');
   const [passwordError, setPasswordError] = useState('');
+  const [audioStatus, setAudioStatus] = useState('');
 
   useEffect(() => {
     api.get('/profile').then((p) => p && setProfile(p)).catch(() => {});
@@ -59,6 +61,21 @@ export function SettingsPage() {
     } catch (err) {
       setPasswordError(err.message || 'Password update failed.');
     }
+  };
+
+  const testAudio = async () => {
+    setAudioStatus('');
+    if (!settings.audio_enabled || Number(settings.master_volume) <= 0 || Number(settings.sfx_volume) <= 0) {
+      setAudioStatus('Enable sound and raise the master and SFX volumes before testing.');
+      return;
+    }
+    const ready = await soundEngine.unlock();
+    if (!ready) {
+      setAudioStatus('Audio is unavailable or blocked by this browser.');
+      return;
+    }
+    soundEngine.playSfx('system_ping');
+    setAudioStatus('Test sound played.');
   };
 
   return (
@@ -228,6 +245,22 @@ export function SettingsPage() {
                 style={{ width: '100%' }}
               />
             </label>
+            <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              Music Volume ({Math.round(Number(settings.music_volume) * 100)}%)
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={settings.music_volume}
+                onChange={(e) => updateSettings({ music_volume: Number(e.target.value) })}
+                style={{ width: '100%' }}
+              />
+            </label>
+            <button type="button" className="sys-btn sys-btn--primary" onClick={testAudio}>
+              Test Sound
+            </button>
+            {audioStatus && <p role="status" style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{audioStatus}</p>}
           </div>
         </HoloPanel>
 

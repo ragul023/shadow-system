@@ -44,6 +44,7 @@ const NAV_ITEMS = [
   { to: '/mentor', num: '10', label: 'AI Mentor' },
   { to: '/assets', num: '11', label: 'Design Assets' },
   { to: '/settings', num: '12', label: 'Settings' },
+  { to: '/reminders', num: '13', label: 'Reminders & Alarms' },
 ];
 
 const MOBILE_TABS = [

@@ -17,6 +17,7 @@ import { InventoryPage } from './pages/InventoryPage.jsx';
 import { OpeningPage } from './pages/OpeningPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { QuestBoardPage } from './pages/QuestBoardPage.jsx';
+import { RemindersPage } from './pages/RemindersPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
 import { ShadowArmyPage } from './pages/ShadowArmyPage.jsx';
 import { WorldMapPage } from './pages/WorldMapPage.jsx';
@@ -67,6 +68,7 @@ function ProtectedRoutes() {
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/mentor" element={<AiMentorPage />} />
         <Route path="/assets" element={<DesignAssetsPage />} />
+        <Route path="/reminders" element={<RemindersPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
