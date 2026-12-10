@@ -61,7 +61,7 @@ A private, Solo Leveling-inspired personal life progression RPG powered by React
 
 ## Hosted Frontend
 
-- When deploying the Vite frontend separately from the Express API (for example, frontend on Vercel and API on Render), set the frontend build variable `VITE_API_BASE_URL` to the API's public origin, such as `https://your-api-host.example`. Do not append `/api`. The frontend then calls endpoints like `/api/auth/me` on that server rather than on the static frontend host.
+- The production frontend defaults to `https://shadow-system-c637.onrender.com` for API requests. Override it with the frontend build variable `VITE_API_BASE_URL` only if you move the API to another host; use the origin only, without an `/api` suffix. Local development continues to use Vite's `/api` proxy to `localhost:4000`.
 - For separate frontend/API hosts, also set the API's `CORS_ORIGINS` to the exact frontend origin. Because session cookies cross origins, use HTTPS and set `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none`.
 - Vercel deployments use the repository-root `vercel.json` when the project Root Directory is the repository root, or `client/vercel.json` when the Root Directory is `client`. Do not combine a `client` Root Directory with commands that use `--prefix client`. A platform-level `NOT_FOUND` response with a Vercel trace ID means the URL did not resolve to a deployed page or function; API endpoints must use the Express API origin.
 

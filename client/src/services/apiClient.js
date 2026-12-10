@@ -1,5 +1,8 @@
 let csrfToken = '';
-const API_BASE = (import.meta.env.API_BASE_URL || '').replace(/\/$/, '');
+const DEFAULT_API_BASE_URL = import.meta.env.DEV
+  ? ''
+  : 'https://shadow-system-c637.onrender.com';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
 
 export function setCsrfToken(token) {
   csrfToken = token || '';
