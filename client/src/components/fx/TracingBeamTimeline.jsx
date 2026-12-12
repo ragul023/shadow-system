@@ -28,7 +28,7 @@ export function TracingBeamTimeline({ children }) {
           top: 8,
           bottom: 8,
           width: '2px',
-          background: 'rgba(54, 184, 255, 0.18)',
+          background: 'rgba(225, 6, 0, 0.14)',
           borderRadius: '999px',
         }}
       >
@@ -39,8 +39,8 @@ export function TracingBeamTimeline({ children }) {
               height: '100%',
               transformOrigin: 'top',
               scaleY,
-              background: 'linear-gradient(180deg, #36b8ff, #bba8ff, rgba(255,255,255,0.35))',
-              boxShadow: '0 0 12px rgba(54, 184, 255, 0.65)',
+              background: 'linear-gradient(180deg, #e10600, #111111, rgba(255,255,255,0.35))',
+              boxShadow: '0 0 12px rgba(225, 6, 0, 0.55)',
               borderRadius: '999px',
             }}
           />

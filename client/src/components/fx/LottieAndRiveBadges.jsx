@@ -4,7 +4,7 @@ import { useRive } from '@rive-app/react-canvas';
 import { useSettings } from '../../context/SettingsContext.jsx';
 
 /**
- * Valid local Lottie JSON animation: Rotating Holographic System Core
+ * Local Lottie animation: rotating Soul Reaper spiritual-pressure core
  * Works 100% offline with zero external CDN requests.
  */
 const SYSTEM_CORE_LOTTIE = {
@@ -14,7 +14,7 @@ const SYSTEM_CORE_LOTTIE = {
   op: 90,
   w: 100,
   h: 100,
-  nm: 'ShadowManaCore',
+  nm: 'SoulReaperReiatsuCore',
   ddd: 0,
   assets: [],
   layers: [
@@ -55,7 +55,7 @@ const SYSTEM_CORE_LOTTIE = {
             },
             {
               ty: 'st',
-              c: { a: 0, k: [1, 1, 0.122, 1] },
+              c: { a: 0, k: [0.88, 0.02, 0, 1] },
               o: { a: 0, k: 100 },
               w: { a: 0, k: 3.5 },
             },
@@ -105,7 +105,7 @@ const SYSTEM_CORE_LOTTIE = {
           ty: 'gr',
           it: [
             { ty: 'el', p: { a: 0, k: [0, 0] }, s: { a: 0, k: [26, 26] } },
-            { ty: 'fl', c: { a: 0, k: [0.055, 0.082, 0.114, 1] }, o: { a: 0, k: 95 } },
+            { ty: 'fl', c: { a: 0, k: [0.04, 0.04, 0.04, 1] }, o: { a: 0, k: 95 } },
             { ty: 'st', c: { a: 0, k: [1, 1, 1, 1] }, o: { a: 0, k: 100 }, w: { a: 0, k: 2 } },
             { ty: 'tr', p: { a: 0, k: [0, 0] }, a: { a: 0, k: [0, 0] }, s: { a: 0, k: [100, 100] }, r: { a: 0, k: 0 }, o: { a: 0, k: 100 } },
           ],
@@ -130,7 +130,7 @@ export function LottieSystemPulse({ size = 44 }) {
           height: size,
           borderRadius: '50%',
           border: '2px solid var(--holo-blue)',
-          boxShadow: '0 0 12px rgba(54,184,255,0.45)',
+          boxShadow: '0 0 12px rgba(225,6,0,0.45)',
         }}
       />
     );

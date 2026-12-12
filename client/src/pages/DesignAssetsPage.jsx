@@ -150,7 +150,7 @@ export function DesignAssetsPage() {
       pushToast({
         tone: 'blue',
         title: 'Restored Default Artwork',
-        message: 'Slot reverted to built-in Shadow System illustration.',
+        message: 'Slot reverted to built-in Bleach artwork.',
       });
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Reset Failed', message: err.message });
@@ -172,7 +172,7 @@ export function DesignAssetsPage() {
                 Custom Theme Images &amp; Dimension Studio
               </h1>
               <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.88rem', maxWidth: '720px' }}>
-                Select any design slot below—Headquarters throne, Hunter loadout, Dungeon gate, Boss arena, World map, or Shadow Army—to inspect its exact pixel requirements and upload your own artwork.
+                Choose Soul Society, Soul Reaper, Hollow, battle arena, realm, or Gotei 13 artwork to inspect image requirements and upload a custom image.
               </p>
             </div>
             <span className="sys-badge sys-badge--gold">
@@ -261,8 +261,8 @@ export function DesignAssetsPage() {
             <div
               style={{
                 padding: '14px 16px',
-                border: '1px solid rgba(255, 255, 31, 0.45)',
-                background: 'rgba(255, 255, 31, 0.05)',
+                border: '1px solid rgba(225, 6, 0, 0.45)',
+                background: 'rgba(225, 6, 0, 0.05)',
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
                 gap: '12px',

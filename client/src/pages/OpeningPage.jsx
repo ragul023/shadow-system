@@ -90,20 +90,20 @@ export function OpeningPage() {
               step === 0
                 ? 'D5K-SYS-01 // INITIALIZING'
                 : step === 1
-                ? 'HUNTER SIGNATURE VERIFIED'
-                : `PLAYER READY — ${hunter?.rank_name || 'E-RANK'}`
+                ? 'SPIRITUAL PRESSURE SIGNATURE VERIFIED'
+                : `PLAYER READY — ${hunter?.rank_name || 'Unseated Soul Reaper'}`
             }
           />
         </div>
 
         <div className="pm-wordmark-xl" style={{ fontSize: 'clamp(4rem, 13vw, 9.5rem)' }}>
-          AWAKENED
+          BANKAI
         </div>
         <div
           className="pm-script-accent"
           style={{ fontSize: 'clamp(2.5rem, 6.5vw, 4.8rem)', marginTop: '-16px' }}
         >
-          {hunter?.hunter_name || 'Hunter'}
+          {hunter?.hunter_name || 'Soul Reaper'}
         </div>
 
         <div

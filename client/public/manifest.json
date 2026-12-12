@@ -1,18 +1,11 @@
 {
-  "name": "SHADOW SYSTEM",
-  "short_name": "SHADOW SYS",
-  "description": "Personal Hunter Progression RPG & Command Center",
+  "name": "Soul Society",
+  "short_name": "Soul Society",
+  "description": "Bleach-inspired Soul Reaper training and Bankai progression RPG",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050816",
-  "theme_color": "#36B8FF",
+  "background_color": "#f5f5f5",
+  "theme_color": "#e10600",
   "orientation": "any",
-  "icons": [
-    {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": [ { "src": "/icon.png", "sizes": "2048x2048", "type": "image/png", "purpose": "any" } ]
 }

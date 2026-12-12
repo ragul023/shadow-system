@@ -74,7 +74,7 @@ export function AiMentorPage() {
                   <DecryptedText text="Tactical Intelligence Module" />
                 </div>
                 <h1 className="system-title" style={{ margin: 0, fontSize: '1.45rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Bot size={22} color="var(--holo-blue)" /> AI Hunter Mentor
+                  <Bot size={22} color="var(--holo-blue)" /> Soul Reaper Mentor
                 </h1>
               </div>
             </div>
@@ -111,7 +111,7 @@ export function AiMentorPage() {
         <div style={{ maxHeight: '400px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '4px' }}>
           {messages.length === 0 && (
             <div style={{ color: 'var(--text-secondary)', fontSize: '0.86rem', padding: '16px', textAlign: 'center' }}>
-              Ask the System Mentor to break down a goal, analyze neglected domains, or propose today&apos;s quests.
+              Ask the Soul Reaper mentor to break down a goal, review your training, or prepare today&apos;s duties.
             </div>
           )}
           {messages.map((msg) => (
@@ -122,7 +122,7 @@ export function AiMentorPage() {
                 maxWidth: '88%',
                 padding: '12px 14px',
                 borderRadius: '10px',
-                background: msg.role === 'user' ? 'rgba(22,119,255,0.2)' : 'rgba(7,8,18,0.82)',
+                background: msg.role === 'user' ? 'rgba(225,6,0,0.08)' : 'rgba(255,255,255,0.88)',
                 border: `1px solid ${msg.role === 'user' ? 'var(--electric-blue)' : 'var(--border-subtle)'}`,
               }}
             >

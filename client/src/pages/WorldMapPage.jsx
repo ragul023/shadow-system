@@ -17,7 +17,7 @@ export function WorldMapPage() {
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [catForm, setCatForm] = useState({ name: '', description: '', colorHex: '#36B8FF' });
+  const [catForm, setCatForm] = useState({ name: '', description: '', colorHex: '#E10600' });
 
   const loadRegions = async () => {
     const data = await api.get('/world');
@@ -46,7 +46,7 @@ export function WorldMapPage() {
     e.preventDefault();
     await api.post('/categories', { ...catForm, createWorldRegion: true });
     setModalOpen(false);
-    setCatForm({ name: '', description: '', colorHex: '#36B8FF' });
+    setCatForm({ name: '', description: '', colorHex: '#E10600' });
     await loadRegions();
   };
 
@@ -57,10 +57,10 @@ export function WorldMapPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
               <div className="system-eyebrow">
-                <DecryptedText text="Progression Universe" />
+                <DecryptedText text="Soul Society Realms" />
               </div>
               <h1 className="system-title" style={{ margin: 0, fontSize: '1.45rem' }}>
-                Interactive World Map &amp; Life Realms
+                The Soul Realms
               </h1>
             </div>
             <ShimmerButton onClick={() => setModalOpen(true)}>
@@ -95,7 +95,7 @@ export function WorldMapPage() {
                   padding: '10px 12px',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  background: selected?.id === r.id ? 'rgba(54,184,255,0.16)' : 'rgba(7,8,18,0.65)',
+                  background: selected?.id === r.id ? 'rgba(225,6,0,0.08)' : 'rgba(255,255,255,0.88)',
                   border: `1px solid ${selected?.id === r.id ? 'var(--holo-blue)' : 'var(--border-subtle)'}`,
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -112,7 +112,7 @@ export function WorldMapPage() {
                   </div>
                 </div>
                 <span className={`sys-badge ${r.is_unlocked ? 'sys-badge--success' : ''}`}>
-                  {r.is_unlocked ? 'Unlocked' : `Rank Tier ${r.required_rank_order}`}
+                  {r.is_unlocked ? 'Unlocked' : `Shinigami Release ${r.required_rank_order}`}
                 </span>
               </button>
             ))}
@@ -130,7 +130,7 @@ export function WorldMapPage() {
 
           {!selected?.is_unlocked ? (
             <div className="sys-badge sys-badge--warning">
-              Locked — Ascend to Rank Tier {selected?.required_rank_order} to unlock this dimension.
+              Locked — Advance your Zanpakuto release to {selected?.required_rank_order} to enter this realm.
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
@@ -141,7 +141,7 @@ export function WorldMapPage() {
                   style={{
                     padding: '8px 10px',
                     borderRadius: '8px',
-                    background: 'rgba(7,8,18,0.65)',
+                    background: 'rgba(255,255,255,0.88)',
                     border: '1px solid var(--border-subtle)',
                     display: 'flex',
                     justifyContent: 'space-between',

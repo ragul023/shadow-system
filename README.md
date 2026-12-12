@@ -1,6 +1,6 @@
-# SHADOW SYSTEM
+# Soul Society
 
-A private, Solo Leveling-inspired personal life progression RPG powered by React, Three.js / React Three Fiber, Node.js, Express.js, PostgreSQL, password-based accounts, and an offline-capable PWA sync engine.
+A private, Bleach-inspired personal life progression RPG themed around Soul Reaper training, Zanpakuto releases, and Bankai progression. Built with React, Three.js / React Three Fiber, Node.js, Express.js, PostgreSQL, password-based accounts, and an offline-capable PWA sync engine.
 
 ## Core Architecture
 
@@ -85,4 +85,4 @@ npm run build
 
 ## Visual & Audio Assets
 
-Editorial dark-fantasy SVG artwork lives in `client/public/assets/images/` (`hq_monarch.svg`, `hunter_loadout.svg`, `dungeon_gate.svg`, `boss_arena.svg`, `world_realms.svg`, `shadow_army.svg`). You can replace any of those files with your own `.png` / `.webp` / `.svg` images or drop custom `.riv` / audio tracks into `client/public/assets/`.
+Bleach character artwork lives in `client/public/assets/Bleach/` and supplies the Soul Society, Zanpakuto, Hollow Incursion, Soul Realms, and Gotei 13 screens. Legacy SVGs remain as compatibility fallbacks. Custom artwork can still be uploaded from the Design Assets screen.

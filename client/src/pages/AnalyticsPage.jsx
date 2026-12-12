@@ -37,7 +37,7 @@ export function AnalyticsPage() {
             <DecryptedText text="System Telemetry" />
           </div>
           <h1 className="system-title" style={{ margin: 0, fontSize: '1.45rem' }}>
-            Hunter Analytics &amp; Progression Reports
+            Spiritual Pressure &amp; Training Reports
           </h1>
         </SpotlightCard>
       </ScrollReveal>
@@ -95,7 +95,7 @@ export function AnalyticsPage() {
                 <XAxis dataKey="day" tick={{ fill: '#929AB5', fontSize: 11 }} />
                 <YAxis tick={{ fill: '#929AB5', fontSize: 11 }} />
                 <Tooltip contentStyle={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--holo-blue)', borderRadius: 'var(--radius-sm)', color: 'var(--text-primary)' }} />
-                <Area type="monotone" dataKey="xp" stroke="var(--holo-blue)" fill="rgba(54,184,255,0.18)" />
+                <Area type="monotone" dataKey="xp" stroke="var(--holo-blue)" fill="rgba(225,6,0,0.08)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -131,7 +131,7 @@ export function AnalyticsPage() {
               style={{
                 padding: '9px 12px',
                 borderRadius: '8px',
-                background: 'rgba(7,8,18,0.68)',
+                background: 'rgba(255,255,255,0.88)',
                 border: '1px solid var(--border-subtle)',
                 display: 'flex',
                 justifyContent: 'space-between',

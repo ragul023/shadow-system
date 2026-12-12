@@ -23,7 +23,7 @@ export function GlowProgressBar({
           }}
         >
           <span>{label}</span>
-          <span style={{ fontFamily: 'var(--font-mono)', color: '#ffffff' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
             {sublabel}
           </span>
         </div>
@@ -33,7 +33,7 @@ export function GlowProgressBar({
           width: '100%',
           height,
           borderRadius: '999px',
-          background: 'rgba(255, 255, 255, 0.1)',
+          background: 'rgba(17, 17, 17, 0.1)',
           overflow: 'hidden',
         }}
       >

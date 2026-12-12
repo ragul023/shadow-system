@@ -21,17 +21,17 @@ export function StatRadarChart({ stats = {}, height = 270 }) {
     <div style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart cx="50%" cy="50%" outerRadius="72%" data={data}>
-          <PolarGrid stroke="rgba(255, 255, 255, 0.16)" />
+          <PolarGrid stroke="rgba(17, 17, 17, 0.16)" />
           <PolarAngleAxis
             dataKey="stat"
-            tick={{ fill: '#ffffff', fontSize: 11, fontWeight: 600 }}
+            tick={{ fill: '#151515', fontSize: 11, fontWeight: 600 }}
           />
           <PolarRadiusAxis
-            tick={{ fill: 'rgba(255,255,255,0.45)', fontSize: 10 }}
+            tick={{ fill: 'rgba(21,21,21,0.5)', fontSize: 10 }}
             axisLine={false}
           />
           <Radar
-            name="Hunter Stats"
+            name="Spiritual Attributes"
             dataKey="value"
             stroke="var(--holo-blue)"
             strokeWidth={2}

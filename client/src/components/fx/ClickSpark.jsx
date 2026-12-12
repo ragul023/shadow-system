@@ -52,8 +52,8 @@ export function ClickSparkLayer({ children }) {
                       width: 4,
                       height: 4,
                       borderRadius: '50%',
-                      background: deg % 90 === 0 ? '#36b8ff' : '#c7eaff',
-                      boxShadow: '0 0 8px rgba(54,184,255,0.75)',
+                      background: deg % 90 === 0 ? '#e10600' : '#111111',
+                      boxShadow: '0 0 8px rgba(225,6,0,0.72)',
                     }}
                   />
                 );

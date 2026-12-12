@@ -1,9 +1,9 @@
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 0 0 14px rgba(54, 184, 255, 0.2);
+    box-shadow: 0 0 14px rgba(225, 6, 0, 0.2);
   }
   50% {
-    box-shadow: 0 0 28px rgba(54, 184, 255, 0.48), 0 0 54px rgba(139, 92, 246, 0.12);
+    box-shadow: 0 0 28px rgba(225, 6, 0, 0.38), 0 0 54px rgba(17, 17, 17, 0.08);
   }
 }
 

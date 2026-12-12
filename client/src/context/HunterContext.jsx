@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine.js';
 import { loadLocalCache, saveLocalCache } from '../db/indexedDb.js';
 import { api } from '../services/apiClient.js';
+import { bleachRank, themeHunterData } from '../config/bleachTheme.js';
 
 const HunterContext = createContext(null);
 
@@ -50,11 +51,12 @@ export function HunterProvider({ children }) {
 
   const refreshHunter = useCallback(async () => {
     try {
-      const [h, n] = await Promise.all([
+      const [response, n] = await Promise.all([
         api.get('/hunter'),
         api.get('/notifications'),
         refreshAssets(),
       ]);
+      const h = themeHunterData(response);
       setHunterData(h);
       setNotifications(n.notifications || []);
       setUnreadCount(n.unreadCount || 0);
@@ -75,8 +77,9 @@ export function HunterProvider({ children }) {
       return h;
     } catch {
       const cached = await loadLocalCache('hunterData');
-      if (cached) setHunterData(cached);
-      return cached;
+      const themedCache = themeHunterData(cached);
+      if (themedCache) setHunterData(themedCache);
+      return themedCache;
     }
   }, [refreshAssets]);
 
@@ -89,8 +92,7 @@ export function HunterProvider({ children }) {
           type: 'rank_up',
           rank: {
             code: reward.newRank.code,
-            name: reward.newRank.name,
-            title: reward.newRank.title,
+            ...bleachRank(reward.newRank.code, reward.newRank.name, reward.newRank.title),
             color: reward.newRank.color_hex,
             evolutionStage: reward.newRank.evolution_stage,
           },

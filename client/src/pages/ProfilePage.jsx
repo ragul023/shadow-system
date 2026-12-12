@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Edit3, Award, History, Shield } from 'lucide-react';
 import { STAT_META } from '../config/constants.js';
+import { bleachRank } from '../config/bleachTheme.js';
 import { useHunter } from '../context/HunterContext.jsx';
 import { api } from '../services/apiClient.js';
 import { HoloPanel } from '../components/common/HoloPanel.jsx';
@@ -30,7 +31,7 @@ export function ProfilePage() {
         api.get('/stats'),
         api.get('/achievements'),
       ]);
-      setRanksData(r);
+      setRanksData({ ...r, ranks: (r.ranks || []).map((rank) => ({ ...rank, ...bleachRank(rank.code, rank.name, rank.title) })) });
       setStatHistory(s.history || []);
       setAchievements(a || []);
     } catch {
@@ -47,7 +48,8 @@ export function ProfilePage() {
     try {
       await api.patch('/hunter', { allocateStat: { statKey, points: 1 } });
       await Promise.all([refreshHunter(), loadExtras()]);
-      pushToast({ tone: 'blue', title: 'Stat Upgraded', message: `+1 ${statKey.toUpperCase()} allocated.` });
+      const statLabel = STAT_META.find((stat) => stat.key === statKey)?.label || statKey;
+      pushToast({ tone: 'blue', title: 'Spiritual Attribute Raised', message: `+1 ${statLabel} allocated.` });
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Error', message: err.message });
     }
@@ -88,7 +90,7 @@ export function ProfilePage() {
               {assetUrls?.hunter_avatar ? (
                 <img
                   src={assetUrls.hunter_avatar}
-                  alt={hunter?.hunter_name || 'Hunter'}
+                  alt={hunter?.hunter_name || 'Soul Reaper'}
                   style={{
                     width: 64,
                     height: 64,
@@ -98,11 +100,11 @@ export function ProfilePage() {
                   }}
                 />
               ) : (
-                <RankEmblem code={hunter?.rank_code || 'E'} color={hunter?.rank_color || '#36B8FF'} size={64} />
+                <RankEmblem code={hunter?.rank_code || 'E'} color={hunter?.rank_color || '#e10600'} size={64} />
               )}
               <div>
                 <div className="system-eyebrow">
-                  <DecryptedText text="Hunter Status Screen" />
+                  <DecryptedText text="Soul Reaper Status" />
                 </div>
                 <h1 className="system-title" style={{ margin: '2px 0', fontSize: '1.7rem' }}>
                   <DecryptedText text={hunter?.hunter_name || ''} />
@@ -157,7 +159,7 @@ export function ProfilePage() {
                     gap: '10px',
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(7,8,18,0.65)',
+                    background: 'rgba(255,255,255,0.88)',
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
@@ -218,12 +220,12 @@ export function ProfilePage() {
                   style={{
                     padding: '8px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(54,184,255,0.1)',
+                    background: 'rgba(225,6,0,0.08)',
                     border: '1px solid var(--border-strong)',
                     fontSize: '0.8rem',
                   }}
                 >
-                  <strong>Stage {ev.evolution_stage}</strong> — {ev.rank_code} ({ev.title_earned})
+                  <strong>Release {ev.evolution_stage}</strong> — {bleachRank(ev.rank_code, ev.rank_code, ev.title_earned).name} ({bleachRank(ev.rank_code, ev.rank_code, ev.title_earned).title})
                 </div>
               ))}
             </div>
@@ -236,7 +238,7 @@ export function ProfilePage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Shield size={18} color="var(--holo-blue)" />
           <h2 className="system-title" style={{ margin: 0, fontSize: '1.1rem' }}>
-            Hunter Rank Ascension Gates
+            Zanpakuto Release Progression
           </h2>
         </div>
         <div className="grid-4">
@@ -248,7 +250,7 @@ export function ProfilePage() {
                 style={{
                   padding: '12px',
                   borderRadius: '10px',
-                  background: current ? 'rgba(54,184,255,0.12)' : 'rgba(7,8,18,0.6)',
+                  background: current ? 'rgba(225,6,0,0.08)' : 'rgba(255,255,255,0.88)',
                   border: `1px solid ${current ? r.color_hex : 'var(--border-subtle)'}`,
                 }}
               >
@@ -287,8 +289,8 @@ export function ProfilePage() {
                   padding: '10px 12px',
                   borderRadius: '8px',
                   opacity: a.unlocked ? 1 : 0.55,
-                  background: a.unlocked ? 'rgba(243,201,105,0.08)' : 'rgba(7,8,18,0.5)',
-                  border: `1px solid ${a.unlocked ? 'rgba(243,201,105,0.4)' : 'var(--border-subtle)'}`,
+                  background: a.unlocked ? 'rgba(225,6,0,0.06)' : 'rgba(255,255,255,0.88)',
+                  border: `1px solid ${a.unlocked ? 'rgba(225,6,0,0.24)' : 'var(--border-subtle)'}`,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -321,7 +323,7 @@ export function ProfilePage() {
                   style={{
                     padding: '8px 10px',
                     borderRadius: '8px',
-                    background: 'rgba(7,8,18,0.65)',
+                    background: 'rgba(255,255,255,0.88)',
                     border: '1px solid var(--border-subtle)',
                     fontSize: '0.8rem',
                   }}

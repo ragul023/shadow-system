@@ -12,7 +12,7 @@ export function ShadowArmyVisual({
 }) {
   const { settings } = useSettings();
   const { assetUrls } = useHunter();
-  const imgSrc = assetUrls?.shadow_army || '/assets/images/shadow_army.svg';
+  const imgSrc = assetUrls?.shadow_army || '/assets/Bleach/ichigo-kurosaki-3840x2160-27177.jpg';
 
   return (
     <div
@@ -27,7 +27,7 @@ export function ShadowArmyVisual({
     >
       <motion.img
         src={imgSrc}
-        alt="Shadow Army Legion"
+        alt="Gotei 13 Soul Reaper Division"
         initial={settings.reduced_motion ? false : { scale: 1.05, opacity: 0.7 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
@@ -61,16 +61,16 @@ export function ShadowArmyVisual({
               onClick={() => onSelect?.(s)}
               style={{
                 background: isSelected
-                  ? '#ffff1f'
+                  ? '#e10600'
                   : 'rgba(14, 21, 29, 0.9)',
                 color: isSelected
-                  ? '#0e151d'
+                  ? '#ffffff'
                   : s.unlocked
                   ? '#ffffff'
                   : 'rgba(255,255,255,0.48)',
                 border: `1px solid ${
                   isSelected
-                    ? '#ffff1f'
+                    ? '#e10600'
                     : s.unlocked
                     ? 'rgba(255,255,255,0.4)'
                     : 'rgba(255,255,255,0.16)'

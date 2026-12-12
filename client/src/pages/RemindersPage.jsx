@@ -20,7 +20,7 @@ export function RemindersPage() {
   const start = form.dateTime ? new Date(form.dateTime) : null;
   const validStart = start && !Number.isNaN(start.getTime());
   const links = validStart
-    ? buildReminderCalendarLinks({ title: form.title || 'Shadow System Reminder', notes: form.notes, start })
+    ? buildReminderCalendarLinks({ title: form.title || 'Soul Society Reminder', notes: form.notes, start })
     : null;
 
   const downloadAlarm = () => {

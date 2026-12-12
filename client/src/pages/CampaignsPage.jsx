@@ -172,7 +172,7 @@ export function CampaignsPage() {
                         style={{
                           padding: '12px',
                           borderRadius: '10px',
-                          background: done ? 'rgba(72,213,151,0.1)' : 'rgba(7,8,18,0.68)',
+                          background: done ? 'rgba(72,213,151,0.1)' : 'rgba(255,255,255,0.88)',
                           border: `1px solid ${done ? 'var(--success)' : 'var(--border-subtle)'}`,
                         }}
                       >
@@ -214,7 +214,7 @@ export function CampaignsPage() {
               style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: 'rgba(7,8,18,0.68)',
+                background: 'rgba(255,255,255,0.88)',
                 border: '1px solid var(--border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',

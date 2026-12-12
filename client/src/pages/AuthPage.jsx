@@ -75,8 +75,8 @@ export function AuthPage() {
           zIndex: 3,
         }}
       >
-        <span className="system-brand-mark" aria-hidden="true">S</span>
-        <span>Shadow System</span>
+        <img className="system-brand-mark" src="/icon.png" alt="" />
+        <span>Soul Society</span>
       </div>
 
       <motion.div
@@ -87,16 +87,16 @@ export function AuthPage() {
       >
         <div style={{ textAlign: 'center', marginBottom: '32px' }}>
           <div className="pm-wordmark-xl" style={{ fontSize: 'clamp(3.6rem, 11vw, 6.2rem)' }}>
-            SHADOW
+            SOUL
           </div>
           <div
             className="pm-script-accent"
             style={{ fontSize: 'clamp(2.4rem, 6vw, 3.8rem)', marginTop: '-12px' }}
           >
-            System
+            SOCIETY
           </div>
           <div className="system-eyebrow" style={{ marginTop: '12px' }}>
-            <DecryptedText text="PRIVATE PROGRESSION STUDIO — HUNTER ACCESS" />
+            <DecryptedText text="SOUL REAPER TRAINING - SOUL SOCIETY ACCESS" />
           </div>
         </div>
 
@@ -148,7 +148,7 @@ export function AuthPage() {
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Hunter Name"
+                placeholder="Soul Reaper Name"
                 minLength={2}
                 maxLength={60}
                 required
@@ -161,7 +161,7 @@ export function AuthPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Hunter Email"
+              placeholder="Soul Reaper Email"
               required
             />
 
@@ -193,8 +193,8 @@ export function AuthPage() {
               {busy
                 ? 'Synchronizing...'
                 : mode === 'login'
-                ? 'Enter Shadow System'
-                : 'Initialize Hunter Account'}
+                ? 'Enter Soul Society'
+                : 'Join the Soul Reapers'}
             </ShimmerButton>
           </form>
         </SpotlightCard>

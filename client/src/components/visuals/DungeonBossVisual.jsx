@@ -4,12 +4,12 @@ import { useHunter } from '../../context/HunterContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 
 const THEME_TINTS = {
-  ancient_ruins: 'rgba(255, 255, 31, 0.14)',
-  shadow_forest: 'rgba(92, 242, 164, 0.14)',
-  frozen_dungeon: 'rgba(165, 224, 255, 0.18)',
-  dark_castle: 'rgba(255, 91, 110, 0.18)',
-  underground_chamber: 'rgba(255, 184, 77, 0.16)',
-  mystical_dimension: 'rgba(255, 255, 255, 0.14)',
+  ancient_ruins: 'rgba(225, 6, 0, 0.1)',
+  shadow_forest: 'rgba(17, 17, 17, 0.12)',
+  frozen_dungeon: 'rgba(225, 6, 0, 0.08)',
+  dark_castle: 'rgba(184, 13, 13, 0.14)',
+  underground_chamber: 'rgba(17, 17, 17, 0.08)',
+  mystical_dimension: 'rgba(225, 6, 0, 0.12)',
 };
 
 export function DungeonBossVisual({
@@ -21,8 +21,8 @@ export function DungeonBossVisual({
   const { assetUrls } = useHunter();
   const tint = THEME_TINTS[theme] || THEME_TINTS.ancient_ruins;
   const imgSrc = isBoss
-    ? assetUrls?.boss_arena || '/assets/images/boss_arena.svg'
-    : assetUrls?.dungeon_gate || '/assets/images/dungeon_gate.svg';
+    ? assetUrls?.boss_arena || '/assets/Bleach/yhwach-bleach-5k-3840x2160-19886.jpg'
+    : assetUrls?.dungeon_gate || '/assets/Bleach/sosuke-aizen-black-3840x2160-14622.png';
 
   return (
     <div

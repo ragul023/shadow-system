@@ -34,7 +34,7 @@ export function CinematicsOverlay() {
 
   const isRankUp = activeCinematic.type === 'rank_up';
   const isBoss = activeCinematic.type === 'boss_victory';
-  const accent = '#36b8ff';
+  const accent = '#e10600';
   const motionDisabled = settings.reduced_motion || settings.low_performance_mode;
 
   return (
@@ -43,7 +43,7 @@ export function CinematicsOverlay() {
         position: 'fixed',
         inset: 0,
         zIndex: 'var(--z-cinematic)',
-        background: 'rgba(5, 8, 22, 0.96)',
+        background: 'rgba(255, 255, 255, 0.96)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -97,17 +97,17 @@ export function CinematicsOverlay() {
           <DecryptedText
             text={
               isRankUp
-                ? '[SYSTEM] RANK TRANSFORMATION COMPLETE'
+                ? '[SOUL SOCIETY] ZANPAKUTO RELEASE UNLOCKED'
                 : isBoss
                 ? '[SYSTEM] INSTANCE BOSS VANQUISHED'
-                : '[SYSTEM] AWAKENING SEQUENCE'
+                : '[SOUL SOCIETY] TRAINING AWAKENED'
             }
           />
         </div>
 
         <h2
           className="system-title"
-          style={{ fontSize: '2rem', margin: '10px 0 8px', color: '#F2F4FF' }}
+          style={{ fontSize: '2rem', margin: '10px 0 8px', color: 'var(--text-primary)' }}
         >
           <DecryptedText
             text={
@@ -115,7 +115,7 @@ export function CinematicsOverlay() {
                 ? activeCinematic.rank?.name || ''
                 : isBoss
                 ? activeCinematic.bossName || ''
-                : 'Shadow System Initialized'
+                : 'Soul Society Initialized'
             }
           />
         </h2>

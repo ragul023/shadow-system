@@ -34,14 +34,14 @@ export function ShadowArmyPage() {
           <MeteorsOverlay count={10} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', padding: '0 4px' }}>
             <div>
-              <div className="system-eyebrow" style={{ color: '#d6a4ff' }}>
-                <DecryptedText text={`"ARISE" — Sovereign Legion (${unlockedCount}/${soldiers.length})`} />
+              <div className="system-eyebrow" style={{ color: 'var(--holo-blue)' }}>
+                <DecryptedText text={`GOTEI 13 DIVISIONS (${unlockedCount}/${soldiers.length})`} />
               </div>
               <h1 className="system-title" style={{ margin: 0, fontSize: '1.4rem' }}>
-                Shadow Army Command
+                Gotei 13 Roster
               </h1>
             </div>
-            <span className="sys-badge sys-badge--purple">Extracted From Major Bosses</span>
+            <span className="sys-badge">Recruited Through Hollow Trials</span>
           </div>
 
           <ShadowArmyVisual
@@ -67,7 +67,7 @@ export function ShadowArmyPage() {
                   cursor: 'pointer',
                   height: '100%',
                   opacity: s.unlocked ? 1 : 0.7,
-                  borderColor: selected?.id === s.id ? '#d6a4ff' : undefined,
+                  borderColor: selected?.id === s.id ? 'var(--holo-blue)' : undefined,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -94,7 +94,7 @@ export function ShadowArmyPage() {
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '10px 0 6px' }}>
                   {s.description}
                 </p>
-                <div style={{ fontSize: '0.76rem', color: '#d6a4ff', marginBottom: '4px' }}>
+                <div style={{ fontSize: '0.76rem', color: 'var(--holo-blue)', marginBottom: '4px' }}>
                   <strong>Ability:</strong> {s.special_ability}
                 </div>
                 <div style={{ fontSize: '0.74rem', color: 'var(--gold)' }}>

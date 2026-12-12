@@ -35,11 +35,11 @@ const NAV_ITEMS = [
   { to: '/', num: '01', label: 'Headquarters' },
   { to: '/quests', num: '02', label: 'Quest Board' },
   { to: '/campaigns', num: '03', label: 'Campaigns' },
-  { to: '/dungeons', num: '04', label: 'Dungeons & Boss' },
-  { to: '/world', num: '05', label: 'World Map' },
-  { to: '/inventory', num: '06', label: 'Inventory' },
-  { to: '/army', num: '07', label: 'Shadow Army' },
-  { to: '/profile', num: '08', label: 'Hunter Profile' },
+  { to: '/dungeons', num: '04', label: 'Hollow Incursions' },
+  { to: '/world', num: '05', label: 'Soul Realms' },
+  { to: '/inventory', num: '06', label: 'Zanpakuto' },
+  { to: '/army', num: '07', label: 'Soul Reaper Roster' },
+  { to: '/profile', num: '08', label: 'Soul Reaper Profile' },
   { to: '/analytics', num: '09', label: 'Analytics' },
   { to: '/mentor', num: '10', label: 'AI Mentor' },
   { to: '/assets', num: '11', label: 'Design Assets' },
@@ -50,9 +50,9 @@ const NAV_ITEMS = [
 const MOBILE_TABS = [
   { to: '/', label: 'HQ', icon: LayoutDashboard },
   { to: '/quests', label: 'Quests', icon: ScrollText },
-  { to: '/dungeons', label: 'Dungeons', icon: Flame },
-  { to: '/world', label: 'World', icon: Globe },
-  { to: '/profile', label: 'Hunter', icon: User },
+  { to: '/dungeons', label: 'Hollows', icon: Flame },
+  { to: '/world', label: 'Realms', icon: Globe },
+  { to: '/profile', label: 'Reaper', icon: User },
 ];
 
 export function AppShell() {
@@ -107,13 +107,13 @@ export function AppShell() {
               whiteSpace: 'nowrap',
             }}
           >
-            <span className="system-brand-mark" aria-hidden="true">S</span>
-            <span>Shadow System</span>
+            <img className="system-brand-mark" src="/icon.png" alt="" />
+            <span>Soul Society</span>
           </NavLink>
 
           <div className="pm-topbar-col pm-topbar-col--hide-mobile">
             <div>
-              {hunter ? `${hunter.hunter_name} • ${hunter.rank_name}` : 'Synchronizing Hunter'}
+              {hunter ? `${hunter.hunter_name} • ${hunter.rank_name}` : 'Entering Soul Society'}
             </div>
             <div style={{ opacity: 0.72, fontFamily: 'var(--font-mono)', fontSize: '0.72rem' }}>
               Lv.{hunter?.level || 1} — Power <AnimatedNumber value={hunter?.overall_power || 100} />
@@ -151,7 +151,7 @@ export function AppShell() {
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
-                aria-label="System Notifications"
+                aria-label="Soul Society Dispatches"
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -193,7 +193,7 @@ export function AppShell() {
                     overflowY: 'auto',
                     padding: '16px',
                     zIndex: 'var(--z-modal)',
-                    color: '#ffffff',
+                    color: 'var(--text-primary)',
                   }}
                 >
                   <div
@@ -204,7 +204,7 @@ export function AppShell() {
                       marginBottom: '12px',
                     }}
                   >
-                    <span className="system-eyebrow">System Alerts</span>
+                    <span className="system-eyebrow">Squad Dispatches</span>
                     <button
                       type="button"
                       className="sys-btn sys-btn--ghost"
@@ -225,7 +225,7 @@ export function AppShell() {
                         style={{
                           padding: '10px',
                           marginBottom: '6px',
-                          background: n.is_read ? 'rgba(3,8,19,0.58)' : 'rgba(54,184,255,0.09)',
+                          background: n.is_read ? 'rgba(255,255,255,0.8)' : 'rgba(225,6,0,0.06)',
                           border: '1px solid var(--border-subtle)',
                         }}
                       >
@@ -268,16 +268,16 @@ export function AppShell() {
                   <LottieSystemPulse size={44} />
                   <div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', textTransform: 'uppercase', opacity: 0.72 }}>
-                      Personal Progression Studio
+                      Soul Reaper Training
                     </div>
                     <div style={{ fontSize: '1.35rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-                      {hunter?.hunter_name || 'Awakened Hunter'}
+                      {hunter?.hunter_name || 'Soul Reaper'}
                     </div>
                   </div>
                 </div>
 
                 <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', fontSize: '0.9rem', lineHeight: 1.7 }}>
-                  <div><strong>Rank:</strong> {hunter?.rank_name || 'E-Rank'} ({hunter?.active_title})</div>
+                  <div><strong>Release:</strong> {hunter?.rank_name || 'Unseated Soul Reaper'} ({hunter?.active_title})</div>
                   <div><strong>Level:</strong> {hunter?.level || 1} • <strong>Power:</strong> {Number(hunter?.overall_power || 100).toLocaleString()}</div>
                   <div><strong>Gold:</strong> {Number(hunter?.gold || 0).toLocaleString()} • <strong>Streak:</strong> {hunter?.current_streak || 0} days</div>
                 </div>
@@ -348,7 +348,7 @@ export function AppShell() {
         </AnimatePresence>
 
         <aside className="pm-right-rail" aria-hidden="true">
-          <span className="pm-right-rail-item">{hunter?.rank_code || 'E'}-Rank</span>
+          <span className="pm-right-rail-item">{hunter?.rank_name || 'Unseated Soul Reaper'}</span>
           <span className="pm-right-rail-item">{hunter?.current_streak || 0}D Streak</span>
           <span className="pm-right-rail-item">{Number(hunter?.gold || 0).toLocaleString()} Gold</span>
         </aside>
@@ -361,8 +361,8 @@ export function AppShell() {
           type="button"
           className="pm-floating-orb"
           onClick={() => navigate('/mentor')}
-          title="Open AI Hunter Mentor"
-          aria-label="Open AI Hunter Mentor"
+          title="Open Soul Reaper Mentor"
+          aria-label="Open Soul Reaper Mentor"
         >
           <Bot size={22} />
         </button>
@@ -407,8 +407,8 @@ export function AppShell() {
                       position: 'absolute',
                       inset: 0,
                       borderRadius: 'var(--radius-sm)',
-                      background: 'rgba(54, 184, 255, 0.1)',
-                      border: '1px solid rgba(54, 184, 255, 0.42)',
+                      background: 'rgba(225, 6, 0, 0.08)',
+                      border: '1px solid rgba(225, 6, 0, 0.42)',
                       zIndex: -1,
                     }}
                     transition={{ type: 'spring', stiffness: 360, damping: 28 }}

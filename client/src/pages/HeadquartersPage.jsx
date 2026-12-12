@@ -110,7 +110,7 @@ export function HeadquartersPage() {
             {hunter?.hunter_name || 'Awakened'}
           </div>
           <div className="system-eyebrow" style={{ marginTop: '14px', letterSpacing: '0.18em' }}>
-            {hunter?.rank_name || 'E-RANK'} — LEVEL {hunter?.level || 1} — STAGE {hunter?.evolution_stage || 1}
+            {hunter?.rank_name || 'UNSEATED SOUL REAPER'} — LEVEL {hunter?.level || 1} — RELEASE {hunter?.evolution_stage || 1}
           </div>
         </div>
 
@@ -118,17 +118,17 @@ export function HeadquartersPage() {
         <ScrollReveal preset="chromatic">
           <div style={{ maxWidth: '880px' }}>
             <div className="system-eyebrow" style={{ marginBottom: '12px' }}>
-              Shadow.system — {board?.loadMode?.toUpperCase() || 'BALANCED'} PROTOCOL
+              SOUL SOCIETY — {board?.loadMode?.toUpperCase() || 'BALANCED'} TRAINING
             </div>
             <h1
               className="system-title"
               style={{
                 fontSize: 'clamp(1.7rem, 3.6vw, 2.85rem)',
                 margin: '0 0 24px',
-                color: '#ffffff',
+                color: 'var(--text-primary)',
               }}
             >
-              Real-world discipline forged into measurable RPG progression, turning daily craft into sovereign rank.
+              Daily discipline forged into spiritual pressure, sharpening your Zanpakutō from first release to Bankai.
             </h1>
             <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
               <Link to="/quests" className="pm-pill-btn">
@@ -136,7 +136,7 @@ export function HeadquartersPage() {
                 <span className="pm-arrow-line" />
               </Link>
               <Link to="/profile" className="pm-pill-btn">
-                <span>Hunter Status</span>
+                <span>Soul Reaper Status</span>
                 <span className="pm-arrow-line" />
               </Link>
             </div>
@@ -172,7 +172,7 @@ export function HeadquartersPage() {
               <div style={{ flex: 1 }}>
                 <div className="system-eyebrow">{hunter?.active_title || 'Awakened Weakest'}</div>
                 <div className="system-title" style={{ fontSize: '1.45rem', marginTop: '2px' }}>
-                  <DecryptedText text={hunter?.rank_name || 'E-Rank'} />
+                  <DecryptedText text={hunter?.rank_name || 'Unseated Soul Reaper'} />
                 </div>
               </div>
               <span className="sys-badge sys-badge--gold">{hunter?.current_streak || 0}D STREAK</span>
@@ -215,7 +215,7 @@ export function HeadquartersPage() {
       <ScrollReveal preset="chromatic">
         <section>
           <div className="system-eyebrow" style={{ marginBottom: '14px' }}>
-            02 / Eight Hunter Attributes
+            02 / Eight Spiritual Attributes
           </div>
           <div
             style={{
@@ -230,7 +230,7 @@ export function HeadquartersPage() {
                 <Link
                   to="/profile"
                   style={{
-                    color: '#ffffff',
+                    color: 'var(--text-primary)',
                     transition: 'color 0.2s ease',
                   }}
                 >

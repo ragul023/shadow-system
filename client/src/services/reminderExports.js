@@ -12,7 +12,7 @@ function escapeCalendarText(value) {
 
 export function buildReminderCalendarLinks({ title, notes, start }) {
   const end = new Date(start.getTime() + 15 * 60 * 1000);
-  const details = notes ? `${notes}\n\nCreated with Shadow System.` : 'Created with Shadow System.';
+  const details = notes ? `${notes}\n\nCreated with Soul Society.` : 'Created with Soul Society.';
   const dates = `${formatUtcDate(start)}/${formatUtcDate(end)}`;
 
   return {
@@ -30,7 +30,7 @@ export function buildReminderIcs({ title, notes, start, alertMinutes }) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Shadow System//Reminders//EN',
+    'PRODID:-//Soul Society//Reminders//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${uid}`,

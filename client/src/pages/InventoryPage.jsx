@@ -35,7 +35,7 @@ export function InventoryPage() {
     try {
       await api.post(`/equipment/equip/${userInventoryId}`, {});
       await Promise.all([refreshHunter(), loadAll()]);
-      pushToast({ tone: 'blue', title: 'Equipment Updated', message: '3D Hunter avatar & power updated.' });
+      pushToast({ tone: 'blue', title: 'Zanpakuto Updated', message: 'Soul Reaper loadout and power updated.' });
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Error', message: err.message });
     }
@@ -77,7 +77,7 @@ export function InventoryPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
               <div>
                 <div className="system-eyebrow">
-                  <DecryptedText text="Hunter Equipment Stage" />
+                  <DecryptedText text="Zanpakuto Release Stage" />
                 </div>
                 <div className="system-title" style={{ fontSize: '1.1rem' }}>
                   {hunter?.hunter_name} • Stage {previewStage || hunter?.evolution_stage || 1}
@@ -141,7 +141,7 @@ export function InventoryPage() {
                   style={{
                     padding: '9px 12px',
                     borderRadius: '8px',
-                    background: 'rgba(7,8,18,0.68)',
+                    background: 'rgba(255,255,255,0.88)',
                     border: `1px solid ${eq ? RARITY_COLORS[eq.rarity] || 'var(--border-strong)' : 'var(--border-subtle)'}`,
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -175,7 +175,7 @@ export function InventoryPage() {
         </div>
       </ScrollReveal>
 
-      {/* Inventory & System Forge Store */}
+      {/* Zanpakuto Forge and Store */}
       <HoloPanel>
         <div style={{ display: 'flex', gap: '10px', marginBottom: '14px' }}>
           <button
@@ -190,21 +190,21 @@ export function InventoryPage() {
             className={`sys-btn ${tab === 'store' ? 'sys-btn--gold' : 'sys-btn--ghost'}`}
             onClick={() => setTab('store')}
           >
-            <ShoppingBag size={15} /> System Forge &amp; Store ({inventory.catalog.length})
+            <ShoppingBag size={15} /> Zanpakuto Forge &amp; Store ({inventory.catalog.length})
           </button>
         </div>
 
         {tab === 'owned' ? (
           <div className="grid-3">
             {inventory.owned.map((item) => {
-              const color = RARITY_COLORS[item.rarity] || '#36B8FF';
+              const color = RARITY_COLORS[item.rarity] || '#E10600';
               return (
                 <div
                   key={item.id}
                   style={{
                     padding: '14px',
                     borderRadius: '10px',
-                    background: 'rgba(7,8,18,0.72)',
+                    background: 'rgba(255,255,255,0.88)',
                     border: `1px solid ${color}66`,
                     display: 'flex',
                     flexDirection: 'column',
@@ -254,14 +254,14 @@ export function InventoryPage() {
         ) : (
           <div className="grid-3">
             {inventory.catalog.map((item) => {
-              const color = RARITY_COLORS[item.rarity] || '#36B8FF';
+              const color = RARITY_COLORS[item.rarity] || '#E10600';
               return (
                 <div
                   key={item.id}
                   style={{
                     padding: '14px',
                     borderRadius: '10px',
-                    background: 'rgba(7,8,18,0.72)',
+                    background: 'rgba(255,255,255,0.88)',
                     border: `1px solid ${color}55`,
                     display: 'flex',
                     flexDirection: 'column',

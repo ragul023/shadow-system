@@ -1,27 +1,27 @@
 :root {
-  --bg-primary: #050816;
-  --bg-secondary: #080d1b;
-  --bg-panel: #0b1426;
-  --bg-panel-alpha: rgba(8, 16, 32, 0.82);
-  --bg-shadow-black: #02040b;
+  --bg-primary: #f5f5f5;
+  --bg-secondary: #ededed;
+  --bg-panel: #ffffff;
+  --bg-panel-alpha: rgba(255, 255, 255, 0.92);
+  --bg-shadow-black: #111111;
 
-  --pm-yellow: #36b8ff;
-  --pm-ink: #03101d;
-  --holo-blue: #36b8ff;
-  --electric-blue: #9cecff;
-  --shadow-purple: #8b5cf6;
-  --gold: #f5c46b;
+  --pm-yellow: #e10600;
+  --pm-ink: #ffffff;
+  --holo-blue: #e10600;
+  --electric-blue: #ff6964;
+  --shadow-purple: #666666;
+  --gold: #b80d0d;
   --success: #5cf2a4;
   --warning: #ffb84d;
   --danger: #ff5b6e;
 
-  --text-primary: #edf6ff;
-  --text-secondary: rgba(208, 228, 250, 0.72);
-  --text-muted: rgba(170, 197, 226, 0.48);
+  --text-primary: #151515;
+  --text-secondary: rgba(21, 21, 21, 0.72);
+  --text-muted: rgba(21, 21, 21, 0.48);
 
-  --border-subtle: rgba(122, 176, 224, 0.18);
-  --border-strong: rgba(91, 194, 255, 0.48);
-  --border-purple: rgba(139, 92, 246, 0.48);
+  --border-subtle: rgba(17, 17, 17, 0.16);
+  --border-strong: rgba(225, 6, 0, 0.52);
+  --border-purple: rgba(102, 102, 102, 0.42);
 
   --pm-gutter: clamp(1.25rem, 6.5vw, 7.5rem);
   --pm-nav-gutter: clamp(1.25rem, 3.8vw, 3.5rem);
@@ -39,8 +39,8 @@
   --space-5: 28px;
   --space-6: 44px;
 
-  --font-sans: 'Plus Jakarta Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: 'Anton', 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
   --font-script: 'Caveat', cursive;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 

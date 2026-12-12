@@ -420,7 +420,7 @@ export function QuestBoardPage() {
                 style={{
                   padding: '12px',
                   borderRadius: '8px',
-                  background: 'rgba(7,8,18,0.68)',
+                  background: 'rgba(255,255,255,0.88)',
                   border: `1px solid ${h.completed_today ? 'var(--success)' : 'var(--border-subtle)'}`,
                   display: 'flex',
                   justifyContent: 'space-between',

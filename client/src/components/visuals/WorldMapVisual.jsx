@@ -4,7 +4,7 @@ import { useHunter } from '../../context/HunterContext.jsx';
 
 export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 400 }) {
   const { assetUrls } = useHunter();
-  const imgSrc = assetUrls?.world_realms || '/assets/images/world_realms.svg';
+  const imgSrc = assetUrls?.world_realms || '/assets/Bleach/bleach-thousand-3840x2160-19311.jpg';
   const nodes = useMemo(() => {
     const hq = regions.find((r) => r.slug === 'headquarters') || regions[0];
     return regions.map((r) => {
@@ -61,7 +61,7 @@ export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 40
               y1="50"
               x2={n.xPct}
               y2={n.yPct}
-              stroke={n.is_unlocked ? 'rgba(255, 255, 31, 0.36)' : 'rgba(255, 255, 255, 0.14)'}
+              stroke={n.is_unlocked ? 'rgba(225, 6, 0, 0.36)' : 'rgba(17, 17, 17, 0.14)'}
               strokeWidth="0.35"
               strokeDasharray={n.is_unlocked ? undefined : '1.2 1.2'}
             />
@@ -82,18 +82,18 @@ export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 40
               top: `${r.yPct}%`,
               transform: 'translate(-50%, -50%)',
               background: isSelected
-                ? '#ffff1f'
+                ? '#e10600'
                 : r.is_unlocked
                 ? 'rgba(14, 21, 29, 0.92)'
                 : 'rgba(14, 21, 29, 0.72)',
               color: isSelected
-                ? '#0e151d'
+                ? '#ffffff'
                 : r.is_unlocked
                 ? '#ffffff'
                 : 'rgba(255,255,255,0.48)',
               border: `1px solid ${
                 isSelected
-                  ? '#ffff1f'
+                  ? '#e10600'
                   : r.is_unlocked
                   ? 'rgba(255,255,255,0.45)'
                   : 'rgba(255,255,255,0.16)'

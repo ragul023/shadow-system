@@ -78,7 +78,7 @@ export function DungeonsPage() {
         type: 'boss_victory',
         bossName: res.boss.name,
         summary: `Earned ${res.boss.xp_reward} XP & ${res.boss.currency_reward} Gold.${
-          res.unlockedSoldier ? ` Shadow Extraction: ${res.unlockedSoldier.name} ARISE!` : ''
+          res.unlockedSoldier ? ` Soul Reaper recruited: ${res.unlockedSoldier.name}` : ''
         }`,
       });
       await Promise.all([refreshHunter(), loadAll()]);
@@ -98,7 +98,7 @@ export function DungeonsPage() {
                 <DecryptedText text={`Instance Dimension • ${activeTheme.replace('_', ' ').toUpperCase()}`} />
               </div>
               <h1 className="system-title" style={{ margin: 0, fontSize: '1.35rem' }}>
-                Dungeons &amp; Boss Arenas
+                Hollow Incursions &amp; Battles
               </h1>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -108,12 +108,12 @@ export function DungeonsPage() {
                 value={activeTheme}
                 onChange={(e) => setActiveTheme(e.target.value)}
               >
-                <option value="ancient_ruins">Ancient Ruins</option>
-                <option value="shadow_forest">Shadow Forest</option>
-                <option value="frozen_dungeon">Frozen Dungeon</option>
-                <option value="dark_castle">Dark Castle</option>
-                <option value="underground_chamber">Underground Chamber</option>
-                <option value="mystical_dimension">Mystical Dimension</option>
+                <option value="ancient_ruins">Seireitei Archive</option>
+                <option value="shadow_forest">Hueco Mundo</option>
+                <option value="frozen_dungeon">Karakura Town</option>
+                <option value="dark_castle">Las Noches</option>
+                <option value="underground_chamber">Soul King Palace</option>
+                <option value="mystical_dimension">Dangai</option>
               </select>
               <button
                 type="button"
@@ -124,7 +124,7 @@ export function DungeonsPage() {
                   soundEngine.setSceneAmbience(next ? 'boss' : 'dungeon');
                 }}
               >
-                {previewBossMode ? 'Boss Entity View' : 'Dungeon Gate View'}
+                {previewBossMode ? 'Hollow Entity View' : 'Incursion View'}
               </button>
             </div>
           </div>
@@ -150,7 +150,7 @@ export function DungeonsPage() {
                     style={{
                       padding: '14px',
                       borderRadius: '10px',
-                      background: 'rgba(7,8,18,0.75)',
+                      background: 'rgba(255,255,255,0.88)',
                       border: '1px solid var(--border-strong)',
                       display: 'flex',
                       flexDirection: 'column',
@@ -179,7 +179,7 @@ export function DungeonsPage() {
         </HoloPanel>
       )}
 
-      {/* Available Dungeons */}
+      {/* Available Hollow Incursions */}
       <HoloPanel>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Flame size={18} color="var(--holo-blue)" />
@@ -194,7 +194,7 @@ export function DungeonsPage() {
               style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: 'rgba(7,8,18,0.68)',
+                background: 'rgba(255,255,255,0.88)',
                 border: '1px solid var(--border-subtle)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -246,7 +246,7 @@ export function DungeonsPage() {
                 style={{
                   padding: '14px',
                   borderRadius: '10px',
-                  background: 'rgba(7,8,18,0.75)',
+                  background: 'rgba(255,255,255,0.88)',
                   border: `1px solid ${defeated ? 'var(--success)' : 'rgba(255,93,115,0.45)'}`,
                   display: 'flex',
                   flexDirection: 'column',
@@ -269,7 +269,7 @@ export function DungeonsPage() {
                 </div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--gold)' }}>
                   Drops: +{b.xp_reward} XP • +{b.currency_reward} Gold
-                  {b.reward_soldier_code ? ` • Shadow Extraction: ${b.reward_soldier_code.toUpperCase()}` : ''}
+                  {b.reward_soldier_code ? ` • Soul Reaper recruit: ${b.reward_soldier_code.toUpperCase()}` : ''}
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   {!defeated && (
@@ -294,7 +294,7 @@ export function DungeonsPage() {
                       setPreviewBossMode(true);
                     }}
                   >
-                    Inspect Boss Arena
+                    Inspect Hollow Arena
                   </button>
                 </div>
               </div>

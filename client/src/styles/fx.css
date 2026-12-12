@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SHADOW SYSTEM MOTION LAYER — Locked 60/120fps GPU-Only Animations
+   SOUL SOCIETY MOTION LAYER — GPU-accelerated animations
    ========================================================================== */
 
 @keyframes shimmerSweep {
@@ -13,7 +13,7 @@
 
 /* Backdrop promoted once to its own GPU texture layer */
 .pm-orbs-backdrop {
-  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-amoled-3840x2160-15859.jpg');
+  --pm-backdrop-image: url('/assets/Bleach/bleach-thousand-3840x2160-19311.jpg');
   --pm-backdrop-position: center;
   position: fixed;
   inset: 0;
@@ -23,28 +23,28 @@
   transform: translateZ(0);
   backface-visibility: hidden;
   background:
-    radial-gradient(ellipse at 48% 6%, rgba(32, 99, 164, 0.16), transparent 48%),
-    linear-gradient(180deg, rgba(5, 8, 22, 0.34) 0%, rgba(8, 13, 27, 0.46) 48%, rgba(4, 7, 19, 0.72) 100%),
+    radial-gradient(ellipse at 48% 6%, rgba(225, 6, 0, 0.08), transparent 48%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(245, 245, 245, 0.82) 48%, rgba(255, 255, 255, 0.94) 100%),
     var(--pm-backdrop-image) var(--pm-backdrop-position) / cover no-repeat,
-    #050816;
+    #f5f5f5;
   contain: strict;
 }
 
 .pm-orbs-backdrop--opening,
 .pm-orbs-backdrop--quests {
-  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-dope-3840x2160-20241.jpg');
+  --pm-backdrop-image: url('/assets/Bleach/ichigo-kurosaki-3840x2160-27177.jpg');
 }
 
 .pm-orbs-backdrop--world {
-  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-8k-3840x2160-14673.jpg');
+  --pm-backdrop-image: url('/assets/Bleach/rukia-kuchiki-3840x2160-10498.png');
 }
 
 .pm-orbs-backdrop--dungeons {
-  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-dark-3840x2160-21604.jpg');
+  --pm-backdrop-image: url('/assets/Bleach/sosuke-aizen-black-3840x2160-14622.png');
 }
 
 .pm-orbs-backdrop--inventory {
-  --pm-backdrop-image: url('/Sololeveling/sung-jinwoo-3840x2160-21872.jpg');
+  --pm-backdrop-image: url('/assets/Bleach/yhwach-bleach-5k-3840x2160-19886.jpg');
 }
 
 @media (max-width: 640px) {
@@ -69,7 +69,7 @@
 .fx-spotlight-card {
   position: relative;
   border-radius: var(--radius-md);
-  background: rgba(11, 20, 38, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
   transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -85,7 +85,7 @@
     transition: opacity 0.2s ease;
     background: radial-gradient(
       340px circle at var(--mx, 50%) var(--my, 50%),
-      var(--spotlight-color, rgba(54, 184, 255, 0.1)),
+      var(--spotlight-color, rgba(225, 6, 0, 0.08)),
       transparent 65%
     );
     z-index: 0;
@@ -98,7 +98,7 @@
 
 .fx-spotlight-card:hover {
   border-color: var(--border-strong);
-  background: rgba(13, 24, 46, 0.95);
+  background: #ffffff;
 }
 
 .fx-spotlight-card > * {
@@ -154,8 +154,9 @@
 
 .fx-shimmer-btn:hover:not(:disabled) {
   transform: translate3d(0, -1px, 0);
-  background: #ffffff;
-  border-color: #ffffff;
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
 }
 
 .fx-shimmer-btn--shadow,

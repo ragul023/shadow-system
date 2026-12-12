@@ -134,7 +134,7 @@ export function SettingsPage() {
 
         <HoloPanel>
           <h2 className="system-title" style={{ margin: '0 0 12px', fontSize: '1.08rem' }}>
-            Hunter Profile &amp; Daily Capacity
+            Soul Reaper Profile &amp; Daily Capacity
           </h2>
           <form onSubmit={saveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>

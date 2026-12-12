@@ -13,11 +13,11 @@ export function HeadquartersVisual({
   const { assetUrls } = useHunter();
   const stage = hunter?.evolution_stage || 1;
   const mainWeapon = equipped.find((e) => e.slot_code === 'main_weapon');
-  const imgSrc = assetUrls?.hq_monarch || '/assets/images/hq_monarch.svg';
+  const imgSrc = assetUrls?.hq_monarch || '/assets/Bleach/ichigo-kurosaki-3840x2160-10531.png';
 
   const portals = [
     { label: '01 Quest Board', path: '/quests' },
-    { label: '02 Dungeons', path: '/dungeons' },
+    { label: '02 Hollows', path: '/dungeons' },
     { label: '03 World Map', path: '/world' },
   ];
 
@@ -34,7 +34,7 @@ export function HeadquartersVisual({
     >
       <motion.img
         src={imgSrc}
-        alt="Hunter Throne Room"
+        alt="Soul Society Command Hall"
         initial={settings.reduced_motion ? false : { scale: 1.06, opacity: 0.7 }}
         animate={{ scale: 1, opacity: 1 }}
         whileHover={settings.reduced_motion ? undefined : { scale: 1.03 }}
@@ -100,7 +100,7 @@ export function HeadquartersVisual({
             color: 'rgba(255,255,255,0.68)',
           }}
         >
-          {hunter?.rank_name || 'E-Rank'}
+          {hunter?.rank_name || 'Unseated Soul Reaper'}
         </span>
       </div>
     </div>

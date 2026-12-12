@@ -20,10 +20,10 @@ export function SpotlightCard({
 
   const spotlightColor =
     variant === 'gold'
-      ? 'rgba(245, 196, 107, 0.11)'
+      ? 'rgba(225, 6, 0, 0.08)'
       : variant === 'shadow'
-      ? 'rgba(139, 92, 246, 0.14)'
-      : 'rgba(54, 184, 255, 0.1)';
+      ? 'rgba(17, 17, 17, 0.08)'
+      : 'rgba(225, 6, 0, 0.08)';
 
   const handleMouseMove = (e) => {
     const el = cardRef.current;

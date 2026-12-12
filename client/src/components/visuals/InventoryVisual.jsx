@@ -13,7 +13,7 @@ export function InventoryVisual({
   const { settings } = useSettings();
   const { assetUrls } = useHunter();
   const stage = previewStage || hunter?.evolution_stage || 1;
-  const imgSrc = assetUrls?.hunter_loadout || '/assets/images/hunter_loadout.svg';
+  const imgSrc = assetUrls?.hunter_loadout || '/assets/Bleach/rukia-kuchiki-3840x2160-10498.png';
 
   const stanceAnimate = settings.reduced_motion
     ? {}
@@ -36,7 +36,7 @@ export function InventoryVisual({
     >
       <motion.img
         src={imgSrc}
-        alt="Hunter Equipment Loadout"
+        alt="Soul Reaper Zanpakuto Loadout"
         animate={stanceAnimate}
         transition={{ duration: stance === 'combat' ? 1.4 : 3.2, repeat: Infinity, ease: 'easeInOut' }}
         style={{
