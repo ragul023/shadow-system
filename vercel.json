@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://shadow-system-c637.onrender.com/api/$1"
+      "destination": "https://shadow-system-eevd.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",

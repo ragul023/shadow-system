@@ -54,7 +54,7 @@ A private, Bleach-inspired personal life progression RPG themed around Soul Reap
 
 ## Hosted Frontend
 
-- Production requests use same-origin `/api` URLs, which Vercel proxies to `https://shadow-system-c637.onrender.com`. This keeps the session cookie first-party in the browser. Local development also uses same-origin `/api` URLs, proxied by Vite to `localhost:4000`.
+- Production requests use same-origin `/api` URLs, which Vercel proxies to `https://shadow-system-eevd.onrender.com`. This keeps the session cookie first-party in the browser. Local development also uses same-origin `/api` URLs, proxied by Vite to `localhost:4000`.
 - Production cookies are secure; the Vercel rewrite keeps browser requests same-origin so the default `SameSite=Lax` session cookie can be sent. For direct cross-origin API use, list the frontend origin in `CORS_ORIGINS`.
 - Vercel deployments use the repository-root `vercel.json` when the project Root Directory is the repository root, or `client/vercel.json` when the Root Directory is `client`. Do not combine a `client` Root Directory with commands that use `--prefix client`. A platform-level `NOT_FOUND` response with a Vercel trace ID means the URL did not resolve to a deployed page or function; API endpoints must use the Express API origin.
 
@@ -67,7 +67,7 @@ This repository is configured for a Vercel frontend and an Express API host such
 - Use Node.js 20 or newer. Set the service root to the repository root, build command to `npm run build`, start command to `npm start`, and health check path to `/api/health`.
 - Set `NODE_ENV=production`, `DATABASE_URL` to the hosted PostgreSQL connection string, `PG_SSL=true`, and `SESSION_SECRET` to a unique random value with at least 64 characters. Do not reuse the local development secret.
 - Set `COOKIE_SECURE=true`. Set `CLIENT_ORIGIN` and `CORS_ORIGINS` to the deployed frontend origin(s) if the API is called directly across origins. The Vercel rewrite already proxies `/api` through the frontend origin.
-- If the API hostname differs from `https://shadow-system-c637.onrender.com`, update the `/api/(.*)` rewrite destination in the repository-root `vercel.json` and `client/vercel.json` (when used).
+- The `/api/(.*)` rewrite destinations in the repository-root `vercel.json` and `client/vercel.json` point to `https://shadow-system-eevd.onrender.com`.
 - Web Push is optional. To enable it, generate VAPID keys with `npx web-push generate-vapid-keys` in `server`, then set matching `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, and `WEB_PUSH_SUBJECT` secrets on the API. Never expose the private key to the frontend.
 - The timed push scheduler runs inside the API process. Use an always-on API instance for on-time reminders; a host that sleeps or scales the process to zero cannot deliver while stopped.
 - Mount persistent storage at `UPLOAD_DIR` if uploaded design assets must survive API restarts. Without a persistent disk, uploaded files may be lost when the API instance is replaced.
