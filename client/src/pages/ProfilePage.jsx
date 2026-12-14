@@ -11,6 +11,7 @@ import { DEFAULT_PROFILE_ICON, notifyProfileIconChanged, progressionDialogue, pr
 import { HoloPanel } from '../components/common/HoloPanel.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 import { StatRadarChart } from '../components/hunter/StatRadarChart.jsx';
+import { NextFormPreview } from '../components/hunter/NextFormPreview.jsx';
 import { ZanpakutoReveal } from '../components/inventory/ZanpakutoReveal.jsx';
 import {
   AnimatedNumber,
@@ -164,7 +165,7 @@ export function ProfilePage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <ScrollReveal preset="scaleIn">
+      <ScrollReveal preset="scaleIn" animationKey={hunterData ? 'loaded' : 'loading'}>
         <SpotlightCard variant="glow" beam>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -311,6 +312,8 @@ export function ProfilePage() {
           </div>
         </HoloPanel>
       </div>
+
+      <NextFormPreview data={hunterData} />
 
       {/* Rank Progression Ladder */}
       <HoloPanel>

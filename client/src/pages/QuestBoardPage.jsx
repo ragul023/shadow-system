@@ -39,6 +39,7 @@ export function QuestBoardPage() {
   const [categories, setCategories] = useState([]);
   const [regions, setRegions] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
+  const [dataReady, setDataReady] = useState(false);
   const [activeTimer, setActiveTimer] = useState(null);
   const [elapsedSec, setElapsedSec] = useState(0);
 
@@ -88,6 +89,8 @@ export function QuestBoardPage() {
     } catch {
       const cached = await loadLocalCache('questsList');
       if (cached) setQuests(cached);
+    } finally {
+      setDataReady(true);
     }
   }, []);
 
@@ -351,7 +354,7 @@ export function QuestBoardPage() {
           <Plus size={14} /> Create {title}
         </button>
       </div>
-      {entries.length ? <StaggerGrid className="grid-3">{entries.map(renderQuestCard)}</StaggerGrid> : (
+      {entries.length ? <StaggerGrid className="grid-3" animationKey={dataReady ? 'loaded' : 'loading'}>{entries.map(renderQuestCard)}</StaggerGrid> : (
         <p style={{ margin: 0, padding: '12px 14px', border: '1px dashed var(--border-subtle)', borderRadius: 8, color: 'var(--text-secondary)', fontSize: '.82rem' }}>
           No {title.toLowerCase()} yet. Create one to add it to your board.
         </p>
@@ -384,7 +387,7 @@ export function QuestBoardPage() {
       )}
 
       {/* Header & Filters */}
-      <ScrollReveal preset="scaleIn">
+      <ScrollReveal preset="scaleIn" animationKey={dataReady ? 'loaded' : 'loading'}>
         <SpotlightCard variant="glow" beam>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
             <div>
@@ -445,7 +448,7 @@ export function QuestBoardPage() {
       </ScrollReveal>
 
       {/* Habits Row */}
-      <ScrollReveal preset="fadeUp" delay={0.04}>
+      <ScrollReveal preset="fadeUp" delay={0.04} animationKey={dataReady ? 'loaded' : 'loading'}>
         <HoloPanel>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
             <Flame size={18} color="var(--warning)" />
@@ -506,7 +509,7 @@ export function QuestBoardPage() {
                 <div className="system-eyebrow" style={{ marginBottom: '8px' }}>
                   Campaign: {c.title}
                 </div>
-                <StaggerGrid className="grid-3">{list.map(renderQuestCard)}</StaggerGrid>
+                <StaggerGrid className="grid-3" animationKey={dataReady ? 'loaded' : 'loading'}>{list.map(renderQuestCard)}</StaggerGrid>
               </div>
             );
           })}
@@ -515,7 +518,7 @@ export function QuestBoardPage() {
               <div className="system-eyebrow" style={{ marginBottom: '8px' }}>
                 Independent Side &amp; Daily Quests
               </div>
-              <StaggerGrid className="grid-3">{filtered.filter((q) => !q.campaign_id).map(renderQuestCard)}</StaggerGrid>
+              <StaggerGrid className="grid-3" animationKey={dataReady ? 'loaded' : 'loading'}>{filtered.filter((q) => !q.campaign_id).map(renderQuestCard)}</StaggerGrid>
             </div>
           )}
         </div>
@@ -527,7 +530,7 @@ export function QuestBoardPage() {
           {filtered.some((q) => !['daily_main', 'daily_secondary', 'side'].includes(q.quest_type)) && (
             <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <h2 className="system-title" style={{ margin: 0, fontSize: '1.02rem' }}>Other Missions</h2>
-              <StaggerGrid className="grid-3">{filtered.filter((q) => !['daily_main', 'daily_secondary', 'side'].includes(q.quest_type)).map(renderQuestCard)}</StaggerGrid>
+              <StaggerGrid className="grid-3" animationKey={dataReady ? 'loaded' : 'loading'}>{filtered.filter((q) => !['daily_main', 'daily_secondary', 'side'].includes(q.quest_type)).map(renderQuestCard)}</StaggerGrid>
             </section>
           )}
         </div>

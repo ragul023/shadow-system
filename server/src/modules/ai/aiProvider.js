@@ -103,6 +103,32 @@ export async function generateMentorResponse({ mode, prompt, context }) {
   const userPayload = `Mode: ${mode}\nUser Prompt: ${prompt}\nHunter Context: ${JSON.stringify(context)}`;
 
   try {
+    if (env.aiProvider === 'nvidia') {
+      const resp = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${env.nvidiaApiKey || env.aiApiKey}`,
+        },
+        body: JSON.stringify({
+          model: env.nvidiaModel,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPayload },
+          ],
+          max_tokens: 1000,
+          temperature: 0.5,
+          reasoning_effort: 'low',
+          stream: false,
+        }),
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!resp.ok) throw new Error(`NVIDIA HTTP ${resp.status}`);
+      const json = await resp.json();
+      const text = json.choices?.[0]?.message?.content || '';
+      return { provider: 'nvidia', reply: text, suggestedActions: [] };
+    }
+
     if (env.aiProvider === 'openai') {
       const resp = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',

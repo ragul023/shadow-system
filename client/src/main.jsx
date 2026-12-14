@@ -10,6 +10,7 @@ import './styles/fx.css';
 import './styles/zanpakuto.css';
 import './styles/achievements.css';
 import './styles/incursion.css';
+import './styles/japanese-study.css';
 
 const isLocalDevelopment = import.meta.env.DEV && window.isSecureContext;
 

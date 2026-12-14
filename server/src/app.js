@@ -10,6 +10,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 
 import achievementsRoutes from './modules/achievements/achievements.routes.js';
+import activityCalendarRoutes from './modules/activityCalendar/activityCalendar.routes.js';
 import activitiesRoutes from './modules/activities/activities.routes.js';
 import aiRoutes from './modules/ai/ai.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
@@ -26,6 +27,7 @@ import goalsRoutes from './modules/goals/goals.routes.js';
 import habitsRoutes from './modules/habits/habits.routes.js';
 import hunterRoutes from './modules/hunter/hunter.routes.js';
 import inventoryRoutes from './modules/inventory/inventory.routes.js';
+import japaneseRoutes from './modules/japanese/japanese.routes.js';
 import notificationsRoutes from './modules/notifications/notifications.routes.js';
 import profileRoutes from './modules/profile/profile.routes.js';
 import projectsRoutes from './modules/projects/projects.routes.js';
@@ -113,10 +115,12 @@ export function createApp() {
   app.use('/api/dungeons', dungeonsRoutes);
   app.use('/api/bosses', bossesRoutes);
   app.use('/api/inventory', inventoryRoutes);
+  app.use('/api/japanese', japaneseRoutes);
   app.use('/api/equipment', equipmentRoutes);
   app.use('/api/army', armyRoutes);
   app.use('/api/world', worldRoutes);
   app.use('/api/analytics', analyticsRoutes);
+  app.use('/api/activity-calendar', activityCalendarRoutes);
   app.use('/api/achievements', achievementsRoutes);
   app.use('/api/assets', assetsRoutes);
   app.use('/api/notifications', notificationsRoutes);

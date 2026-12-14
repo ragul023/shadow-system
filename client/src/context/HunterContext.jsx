@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine.js';
 import { loadLocalCache, saveLocalCache } from '../db/indexedDb.js';
 import { api } from '../services/apiClient.js';
@@ -14,6 +14,7 @@ export function HunterProvider({ children }) {
   const [activeCinematic, setActiveCinematic] = useState(null);
   const [designAssets, setDesignAssets] = useState([]);
   const [assetUrls, setAssetUrls] = useState({});
+  const cacheHydratedRef = useRef(false);
 
   const refreshAssets = useCallback(async () => {
     try {
@@ -50,17 +51,24 @@ export function HunterProvider({ children }) {
   }, []);
 
   const refreshHunter = useCallback(async () => {
+    let networkDataApplied = false;
+    if (!cacheHydratedRef.current) {
+      cacheHydratedRef.current = true;
+      void loadLocalCache('hunterData').then((cached) => {
+        if (cached && !networkDataApplied) setHunterData(themeHunterData(cached));
+      }).catch(() => {});
+    }
     try {
-      const [response, n] = await Promise.all([
-        api.get('/hunter'),
-        api.get('/notifications'),
-        refreshAssets(),
-      ]);
+      const response = await api.get('/hunter');
       const h = themeHunterData(response);
+      networkDataApplied = true;
       setHunterData(h);
-      setNotifications(n.notifications || []);
-      setUnreadCount(n.unreadCount || 0);
-      await saveLocalCache('hunterData', h);
+      void saveLocalCache('hunterData', h).catch(() => {});
+      void refreshAssets();
+      void api.get('/notifications').then((n) => {
+        setNotifications(n.notifications || []);
+        setUnreadCount(n.unreadCount || 0);
+      }).catch(() => {});
 
       if (h?.hunter?.pending_rank_up_cinematic) {
         setActiveCinematic({

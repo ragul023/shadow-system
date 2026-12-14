@@ -36,11 +36,12 @@ export function ScrollReveal({
   duration = 0.34,
   className = '',
   style = {},
+  animationKey = 'default',
 }) {
   const { settings } = useSettings();
   if (settings.reduced_motion || settings.low_performance_mode) {
     return (
-      <div className={className} style={style}>
+      <div key={animationKey} className={className} style={style}>
         {children}
       </div>
     );
@@ -50,6 +51,7 @@ export function ScrollReveal({
 
   return (
     <motion.div
+      key={animationKey}
       className={className}
       style={style}
       initial="hidden"
@@ -70,7 +72,7 @@ export function ScrollReveal({
 /**
  * Lightweight GPU intersection reveal (no GSAP ScrollTrigger scroll listener overhead).
  */
-export function GsapScrollSection({ children, className = '', style = {} }) {
+export function GsapScrollSection({ children, className = '', style = {}, animationKey = 'default' }) {
   const ref = useRef(null);
   const { settings } = useSettings();
 
@@ -93,7 +95,7 @@ export function GsapScrollSection({ children, className = '', style = {} }) {
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [settings.reduced_motion, settings.low_performance_mode]);
+  }, [settings.reduced_motion, settings.low_performance_mode, animationKey]);
 
   return (
     <div ref={ref} className={className} style={style}>
@@ -102,17 +104,19 @@ export function GsapScrollSection({ children, className = '', style = {} }) {
   );
 }
 
-export function StaggerGrid({ children, className = '', style = {} }) {
+export function StaggerGrid({ children, className = '', style = {}, animationKey = 'default' }) {
   const { settings } = useSettings();
+  const contentKey = animationKey === 'default' ? React.Children.count(children) : animationKey;
   if (settings.reduced_motion || settings.low_performance_mode) {
     return (
-      <div className={className} style={style}>
+      <div key={contentKey} className={className} style={style}>
         {children}
       </div>
     );
   }
   return (
     <motion.div
+      key={contentKey}
       className={className}
       style={style}
       initial="hidden"

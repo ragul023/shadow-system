@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -25,7 +25,6 @@ import { useSync } from '../../context/SyncContext.jsx';
 import { api } from '../../services/apiClient.js';
 import { DEFAULT_PROFILE_ICON, progressionIconFor } from '../../config/progressionRewards.js';
 import { ToastStack } from '../common/ToastStack.jsx';
-import { CinematicsOverlay } from '../cinematics/CinematicsOverlay.jsx';
 import { AchievementUnlockLayer } from '../achievements/AchievementUnlockLayer.jsx';
 import {
   AnimatedNumber,
@@ -34,6 +33,8 @@ import {
   PlaymakerCursor,
 } from '../fx/index.js';
 
+const CinematicsOverlay = lazy(() => import('../cinematics/CinematicsOverlay.jsx').then((module) => ({ default: module.CinematicsOverlay })));
+
 const NAV_ITEMS = [
   { to: '/', num: '01', label: 'Headquarters' },
   { to: '/quests', num: '02', label: 'Quest Board' },
@@ -41,13 +42,15 @@ const NAV_ITEMS = [
   { to: '/dungeons', num: '04', label: 'Hollow Incursions' },
   { to: '/world', num: '05', label: 'Soul Realms' },
   { to: '/inventory', num: '06', label: 'Zanpakuto' },
-  { to: '/profile', num: '08', label: 'Soul Reaper Profile' },
-  { to: '/gallery', num: '09', label: 'Gallery' },
-  { to: '/analytics', num: '10', label: 'Analytics' },
-  { to: '/mentor', num: '11', label: 'AI Mentor' },
-  { to: '/assets', num: '12', label: 'Design Assets' },
-  { to: '/settings', num: '13', label: 'Settings' },
-  { to: '/reminders', num: '14', label: 'Reminders & Alarms' },
+  { to: '/store', num: '07', label: 'Soul Society Store' },
+  { to: '/japanese', num: '08', label: 'Japanese Scroll' },
+  { to: '/profile', num: '09', label: 'Soul Reaper Profile' },
+  { to: '/gallery', num: '10', label: 'Gallery' },
+  { to: '/analytics', num: '11', label: 'Analytics' },
+  { to: '/mentor', num: '12', label: 'AI Mentor' },
+  { to: '/assets', num: '13', label: 'Design Assets' },
+  { to: '/settings', num: '14', label: 'Settings' },
+  { to: '/reminders', num: '15', label: 'Reminders & Alarms' },
 ];
 
 const MOBILE_TABS = [
@@ -57,6 +60,21 @@ const MOBILE_TABS = [
   { to: '/world', label: 'Realms', icon: Globe },
   { to: '/profile', label: 'Reaper', icon: User },
 ];
+
+const DISPATCH_ICONS = [
+  '/notification-icons/ichigo.webp',
+  '/notification-icons/rukia.webp',
+  '/notification-icons/aizen.webp',
+  '/notification-icons/yhwach.webp',
+  '/notification-icons/hollow-ichigo.webp',
+];
+
+function dispatchIconFor(notification) {
+  if (notification.metadata?.rankIcon) return notification.metadata.rankIcon;
+  const key = String(notification.id || notification.title || 'dispatch');
+  const hash = [...key].reduce((value, char) => ((value * 31) + char.charCodeAt(0)) >>> 0, 7);
+  return DISPATCH_ICONS[hash % DISPATCH_ICONS.length];
+}
 
 export function AppShell() {
   const { logout, offlineMode } = useAuth();
@@ -111,6 +129,13 @@ export function AppShell() {
 
   const markAllRead = async () => {
     await api.post('/notifications/read-all', {});
+    await refreshHunter();
+  };
+
+  const clearAllNotifications = async () => {
+    await api.delete('/notifications/clear-all');
+    const registration = await navigator.serviceWorker?.getRegistration?.().catch(() => null);
+    registration?.active?.postMessage({ type: 'CLEAR_NOTIFICATIONS' });
     await refreshHunter();
   };
 
@@ -237,14 +262,25 @@ export function AppShell() {
                     }}
                   >
                     <span className="system-eyebrow">Squad Dispatches</span>
-                    <button
-                      type="button"
-                      className="sys-btn sys-btn--ghost"
-                      style={{ padding: '4px 10px', fontSize: '0.72rem' }}
-                      onClick={markAllRead}
-                    >
-                      Mark read
-                    </button>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="sys-btn sys-btn--ghost"
+                        style={{ padding: '4px 8px', fontSize: '0.72rem' }}
+                        onClick={markAllRead}
+                      >
+                        Mark read
+                      </button>
+                      <button
+                        type="button"
+                        className="sys-btn sys-btn--ghost"
+                        style={{ padding: '4px 8px', fontSize: '0.72rem' }}
+                        onClick={clearAllNotifications}
+                        disabled={notifications.length === 0}
+                      >
+                        Clear all
+                      </button>
+                    </div>
                   </div>
                   {notifications.length === 0 ? (
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -254,16 +290,23 @@ export function AppShell() {
                     notifications.slice(0, 12).map((n) => (
                       <div
                         key={n.id}
-                        style={{
-                          padding: '10px',
-                          marginBottom: '6px',
-                          background: n.is_read ? 'rgba(255,255,255,0.8)' : 'rgba(225,6,0,0.06)',
-                          border: '1px solid var(--border-subtle)',
-                        }}
+                        className={`dispatch-card ${n.is_read ? 'dispatch-card--read' : ''}`}
                       >
-                        <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>{n.title}</div>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                          {n.message}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                          <span className="dispatch-card__icon-frame">
+                            <img
+                              src={dispatchIconFor(n)}
+                              alt="Bleach character notification icon"
+                              loading="lazy"
+                              onError={(event) => { event.currentTarget.src = '/notification-icons/ichigo.webp'; }}
+                            />
+                          </span>
+                          <div>
+                            <div style={{ fontSize: '0.82rem', fontWeight: 600 }}>{n.title}</div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                              {n.message}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     ))
@@ -462,7 +505,7 @@ export function AppShell() {
         </nav>
 
         <ToastStack />
-        <CinematicsOverlay />
+        <Suspense fallback={null}><CinematicsOverlay /></Suspense>
         <AchievementUnlockLayer />
       </div>
     </ClickSparkLayer>

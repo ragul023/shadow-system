@@ -32,8 +32,17 @@ router.get(
       [hunter.id]
     );
     const { rows: nextRankRows } = await query(
-      `SELECT * FROM hunter_ranks WHERE tier_order > $1 ORDER BY tier_order ASC LIMIT 1`,
-      [hunter.rank_order || 1]
+      `SELECT hr.*,(hr.tier_order <= $2) AS claimable
+       FROM hunter_ranks hr
+       WHERE hr.tier_order > $2 OR (
+         hr.tier_order <= $2 AND NOT EXISTS (
+           SELECT 1 FROM progression_claims pc
+           WHERE pc.user_id=$1 AND pc.rank_code=hr.code
+         )
+       )
+       ORDER BY CASE WHEN hr.tier_order <= $2 THEN 0 ELSE 1 END,hr.tier_order ASC
+       LIMIT 1`,
+      [userId, hunter.rank_order || 1]
     );
     const { rows: evolutions } = await query(
       `SELECT heh.*, ae.name AS stage_name, ae.description, ae.visual_config

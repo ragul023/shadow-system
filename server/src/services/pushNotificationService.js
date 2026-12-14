@@ -8,6 +8,35 @@ let schedulerTimer = null;
 let schedulerBusy = false;
 let pushReady = false;
 
+const RANDOM_NOTIFICATION_ICONS = [
+  '/notification-icons/ichigo.webp',
+  '/notification-icons/rukia.webp',
+  '/notification-icons/aizen.webp',
+  '/notification-icons/yhwach.webp',
+  '/notification-icons/hollow-ichigo.webp',
+];
+
+const RANK_ICON_PATHS = {
+  E: '/assets/progression/progression-icons/substitute-soulreaper.webp',
+  D: '/assets/progression/progression-icons/bankai.webp',
+  C: '/assets/progression/progression-icons/inner-hollow-awakening.webp',
+  B: '/assets/progression/progression-icons/vizard-ichigo.webp',
+  A: '/assets/progression/progression-icons/vastro-lorde.webp',
+  S: '/assets/progression/progression-icons/mugetsu.webp',
+  NATIONAL: '/assets/progression/progression-icons/fullbringer.webp',
+  SS: '/assets/progression/progression-icons/fullbringer-bankai.webp',
+  SSS: '/assets/progression/progression-icons/shikai-tybw.webp',
+  MONARCH: '/assets/progression/progression-icons/true-shikai.webp',
+  SHADOW_MONARCH: '/assets/progression/progression-icons/hollow-shikai.webp',
+  HORN_OF_SALVATION: '/assets/progression/progression-icons/horn-of-salvation.webp',
+  HORN_TRUE_BANKAI: '/assets/progression/progression-icons/true-bankai.webp',
+};
+
+function rankIconFromEventKey(eventKey = '') {
+  const match = /^rank-near:[^:]+:([^:]+):/.exec(eventKey);
+  return match ? RANK_ICON_PATHS[match[1]] || null : null;
+}
+
 export function isWebPushConfigured() {
   return Boolean(env.webPushPublicKey && env.webPushPrivateKey);
 }
@@ -31,6 +60,11 @@ export function initializeWebPush() {
 
 export async function sendPushToUser(userId, payload) {
   if (!pushReady) return { sent: 0, skipped: true };
+  const notificationPayload = {
+    ...payload,
+    icon: payload.icon || RANDOM_NOTIFICATION_ICONS[Math.floor(Math.random() * RANDOM_NOTIFICATION_ICONS.length)],
+    image: payload.image || '/notification-frame.webp',
+  };
   const { rows: subscriptions } = await pool.query(
     `SELECT s.id, s.endpoint, s.subscription
      FROM web_push_subscriptions s
@@ -41,7 +75,7 @@ export async function sendPushToUser(userId, payload) {
   let sent = 0;
   for (const sub of subscriptions) {
     try {
-      await webpush.sendNotification(sub.subscription, JSON.stringify(payload), { TTL: 86400 });
+      await webpush.sendNotification(sub.subscription, JSON.stringify(notificationPayload), { TTL: 86400 });
       sent += 1;
       await pool.query('UPDATE web_push_subscriptions SET last_seen_at = NOW() WHERE id = $1', [sub.id]);
     } catch (error) {
@@ -212,6 +246,77 @@ async function enqueueScheduledEvents() {
               '/',NOW()
        FROM candidates ON CONFLICT(event_key) DO NOTHING`
     );
+
+    await client.query(
+      `WITH local_clock AS (
+         SELECT (NOW() AT TIME ZONE 'Asia/Kolkata')::date AS local_date
+       ), candidates AS (
+         SELECT hp.user_id, next_rank.code, next_rank.title,
+                '/assets/progression/progression-icons/' || next_rank.icon_file AS rank_icon,
+                clock.local_date, ss.notifications_in_app, ss.notifications_browser
+         FROM hunter_profiles hp
+         JOIN hunter_ranks current_rank ON current_rank.id=hp.current_rank_id
+         JOIN system_settings ss ON ss.user_id=hp.user_id
+         CROSS JOIN local_clock clock
+         CROSS JOIN LATERAL (
+           SELECT r.code,r.title,r.tier_order,r.min_level,r.min_total_stats,
+                  r.min_milestones,r.min_bosses,r.min_streak,
+                  CASE r.code
+                    WHEN 'E' THEN 'substitute-soulreaper.webp'
+                    WHEN 'D' THEN 'bankai.webp'
+                    WHEN 'C' THEN 'inner-hollow-awakening.webp'
+                    WHEN 'B' THEN 'vizard-ichigo.webp'
+                    WHEN 'A' THEN 'vastro-lorde.webp'
+                    WHEN 'S' THEN 'mugetsu.webp'
+                    WHEN 'NATIONAL' THEN 'fullbringer.webp'
+                    WHEN 'SS' THEN 'fullbringer-bankai.webp'
+                    WHEN 'SSS' THEN 'shikai-tybw.webp'
+                    WHEN 'MONARCH' THEN 'true-shikai.webp'
+                    WHEN 'SHADOW_MONARCH' THEN 'hollow-shikai.webp'
+                    WHEN 'HORN_OF_SALVATION' THEN 'horn-of-salvation.webp'
+                    WHEN 'HORN_TRUE_BANKAI' THEN 'true-bankai.webp'
+                  END AS icon_file
+           FROM hunter_ranks r
+           WHERE r.tier_order<=current_rank.tier_order+1
+             AND NOT EXISTS (
+               SELECT 1 FROM progression_claims pc
+               WHERE pc.user_id=hp.user_id AND pc.rank_code=r.code
+             )
+           ORDER BY r.tier_order LIMIT 1
+         ) next_rank
+         CROSS JOIN LATERAL (
+           SELECT COALESCE(SUM(hs.strength+hs.intelligence+hs.discipline+hs.agility+
+                               hs.vitality+hs.wisdom+hs.focus+hs.creativity),0) AS total_stats
+           FROM hunter_stats hs WHERE hs.hunter_id=hp.id
+         ) stat_total
+         WHERE (ss.notifications_in_app=TRUE OR ss.notifications_browser=TRUE)
+           AND next_rank.icon_file IS NOT NULL
+           AND (
+             next_rank.tier_order<=current_rank.tier_order
+             OR (
+               (next_rank.min_level=0 OR hp.level>=next_rank.min_level*0.8)
+               AND (next_rank.min_total_stats=0 OR stat_total.total_stats>=next_rank.min_total_stats*0.8)
+               AND (next_rank.min_milestones=0 OR hp.total_milestones_completed>=next_rank.min_milestones*0.8)
+               AND (next_rank.min_bosses=0 OR hp.total_bosses_defeated>=next_rank.min_bosses*0.8)
+               AND (next_rank.min_streak=0 OR hp.longest_streak>=next_rank.min_streak*0.8)
+             )
+           )
+       ), queued AS (
+         INSERT INTO push_notification_events(event_key,user_id,title,body,target_path,scheduled_at)
+         SELECT 'rank-near:'||user_id||':'||code||':'||local_date::text,
+                user_id,'Your next form is within reach',
+                title||' is coming into reach. Keep training today; your next release is closer than ever.',
+                '/profile',NOW()
+         FROM candidates ON CONFLICT(event_key) DO NOTHING
+         RETURNING event_key,user_id,title,body
+       )
+       INSERT INTO notifications(user_id,type,title,message,metadata,browser_sent_at)
+       SELECT c.user_id,'rank_progression',q.title,q.body,
+              jsonb_build_object('rankCode',c.code,'rankIcon',c.rank_icon,'targetPath','/profile'),
+              CASE WHEN c.notifications_browser THEN NOW() ELSE NULL END
+       FROM queued q JOIN candidates c ON q.user_id=c.user_id
+       WHERE c.notifications_in_app=TRUE`
+    );
   });
 }
 
@@ -236,6 +341,22 @@ async function deliverPendingEvents() {
 
   for (const event of events) {
     try {
+      const rankCode = rankIconFromEventKey(event.event_key)
+        ? event.event_key.split(':')[2]
+        : null;
+      if (rankCode) {
+        const { rows: claims } = await pool.query(
+          'SELECT 1 FROM progression_claims WHERE user_id=$1 AND rank_code=$2 LIMIT 1',
+          [event.user_id, rankCode]
+        );
+        if (claims.length) {
+          await pool.query(
+            'UPDATE push_notification_events SET delivered_at=NOW(),claimed_at=NULL WHERE id=$1',
+            [event.id]
+          );
+          continue;
+        }
+      }
       const { rows: settings } = await pool.query(
         `SELECT notifications_browser FROM system_settings WHERE user_id=$1`,
         [event.user_id]
@@ -249,6 +370,7 @@ async function deliverPendingEvents() {
         body: event.body,
         url: event.target_path || '/',
         tag: event.event_key,
+        icon: rankIconFromEventKey(event.event_key),
       });
       if (result.sent > 0 || result.skipped) {
         await pool.query('UPDATE push_notification_events SET delivered_at=NOW(),claimed_at=NULL,last_error=NULL WHERE id=$1', [event.id]);
@@ -268,11 +390,18 @@ async function deliverPendingEvents() {
 }
 
 async function runPass() {
-  if (schedulerBusy || !pushReady) return;
+  if (schedulerBusy) return;
   schedulerBusy = true;
   try {
     await enqueueScheduledEvents();
-    await deliverPendingEvents();
+    if (pushReady) {
+      await deliverPendingEvents();
+    } else {
+      await pool.query(
+        `UPDATE push_notification_events SET delivered_at=NOW()
+         WHERE delivered_at IS NULL AND event_key LIKE 'rank-near:%' AND scheduled_at<=NOW()`
+      );
+    }
   } catch (error) {
     console.error('[PUSH] Scheduler pass failed:', error.message);
   } finally {
@@ -281,7 +410,8 @@ async function runPass() {
 }
 
 export function startPushNotificationScheduler() {
-  if (!initializeWebPush() || schedulerTimer) return () => {};
+  initializeWebPush();
+  if (schedulerTimer) return () => {};
   void runPass();
   schedulerTimer = setInterval(() => void runPass(), SCHEDULE_INTERVAL_MS);
   return () => {

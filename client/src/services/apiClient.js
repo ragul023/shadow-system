@@ -68,7 +68,8 @@ async function request(path, options = {}) {
     );
   }
   if (cacheKey) {
-    await saveLocalCache(cacheKey, json.data).catch(() => {});
+    // Cache writes must not delay rendering a successful API response.
+    void saveLocalCache(cacheKey, json.data).catch(() => {});
   }
   return json.data;
 }

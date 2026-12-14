@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, BellRing, Download, Image as ImageIcon, RefreshCw, Settings, Volume2 } from 'lucide-react';
+import { Bell, BellRing, Download, Image as ImageIcon, RefreshCw, Settings, Upload, Volume2 } from 'lucide-react';
 import { useHunter } from '../context/HunterContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { useSync } from '../context/SyncContext.jsx';
@@ -29,6 +29,9 @@ export function SettingsPage() {
   const [pushConfig, setPushConfig] = useState({ configured: false, subscriptionCount: 0 });
   const [pushStatus, setPushStatus] = useState('');
   const [pushBusy, setPushBusy] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupStatus, setBackupStatus] = useState('');
+  const backupInputRef = useRef(null);
 
   useEffect(() => {
     api.get('/profile').then((p) => p && setProfile(p)).catch(() => {});
@@ -123,6 +126,41 @@ export function SettingsPage() {
     }
     soundEngine.playSfx('system_ping');
     setAudioStatus('Test sound played.');
+  };
+
+  const importBackup = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) {
+      setBackupStatus('That backup is larger than 20 MB. Choose a smaller Soul Society export.');
+      return;
+    }
+    setBackupBusy(true);
+    setBackupStatus('');
+    try {
+      const parsed = JSON.parse(await file.text());
+      const bundle = parsed?.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+      if (!bundle || typeof bundle !== 'object' || !bundle.version) throw new Error('This file is not a supported Soul Society JSON backup.');
+      const shouldImport = window.confirm(
+        'Merge this backup into your account? Missing task definitions and safe preferences will be restored. Existing entries stay as they are. Rank, XP, gold, claims, inventory, achievements, and activity rewards will not be changed.'
+      );
+      if (!shouldImport) return;
+      const importKeys = [
+        'version','profile','settings','categories','worldRegions','goals','goalMilestones',
+        'campaigns','campaignChapters','campaignMissions','projects','quests','questRecurrences','habits','reminders','dungeonTasks','dungeonPathImages',
+      ];
+      const safeBundle = Object.fromEntries(importKeys.filter((key) => bundle[key] !== undefined).map((key) => [key, bundle[key]]));
+      const result = await api.post('/backup/import.json', safeBundle);
+      await Promise.all([refreshHunter(), loadSettings()]);
+      const imported = Object.values(result.imported || {}).reduce((total, count) => total + Number(count || 0), 0);
+      setBackupStatus(`Backup merged. ${imported} missing record(s) restored; progression and rewards were preserved.`);
+      pushToast({ tone: 'blue', title: 'Backup Imported', message: `${imported} missing record(s) restored safely.` });
+    } catch (error) {
+      setBackupStatus(error.message || 'Could not import that backup.');
+    } finally {
+      setBackupBusy(false);
+    }
   };
 
   return (
@@ -360,7 +398,15 @@ export function SettingsPage() {
             <a href="/api/backup/export.csv" className="sys-btn" download>
               <Download size={15} /> Export Quests CSV
             </a>
+            <button type="button" className="sys-btn" onClick={() => backupInputRef.current?.click()} disabled={backupBusy}>
+              <Upload size={15} /> {backupBusy ? 'Importing…' : 'Import JSON Backup'}
+            </button>
+            <input ref={backupInputRef} type="file" accept="application/json,.json" onChange={importBackup} hidden />
           </div>
+          <p style={{ margin: '10px 0 0', fontSize: '.76rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+            Import merges missing tasks and preferences. It never changes your account, rank, XP, gold, reward history, claims, inventory, or achievements.
+          </p>
+          {backupStatus && <p role="status" style={{ margin: '8px 0 0', fontSize: '.8rem', color: 'var(--text-secondary)' }}>{backupStatus}</p>}
         </HoloPanel>
       </div>
     </div>

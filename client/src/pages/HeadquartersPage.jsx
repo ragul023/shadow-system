@@ -6,6 +6,8 @@ import { STAT_META } from '../config/constants.js';
 import { GlowProgressBar } from '../components/common/GlowProgressBar.jsx';
 import { RankEmblem } from '../components/hunter/RankEmblem.jsx';
 import { StatRadarChart } from '../components/hunter/StatRadarChart.jsx';
+import { NextFormPreview } from '../components/hunter/NextFormPreview.jsx';
+import { WeeklyStreakCalendar } from '../components/hunter/WeeklyStreakCalendar.jsx';
 import {
   AnimatedNumber,
   DecryptedText,
@@ -31,6 +33,7 @@ export function HeadquartersPage() {
   const [achievements, setAchievements] = useState([]);
   const [completingId, setCompletingId] = useState(null);
   const [profileIcon, setProfileIcon] = useState(DEFAULT_PROFILE_ICON);
+  const [dataReady, setDataReady] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -46,6 +49,8 @@ export function HeadquartersPage() {
     } catch {
       const cached = await loadLocalCache('dailyBoard');
       if (cached) setBoard(cached);
+    } finally {
+      setDataReady(true);
     }
   }, []);
 
@@ -132,7 +137,7 @@ export function HeadquartersPage() {
         </div>
 
         {/* Playmaker Intro Statement + Pill Button */}
-        <ScrollReveal preset="chromatic">
+        <ScrollReveal preset="chromatic" animationKey={hunterData ? 'loaded' : 'loading'}>
           <div style={{ maxWidth: '880px' }}>
             <div className="system-eyebrow" style={{ marginBottom: '12px' }}>
               SOUL SOCIETY — {board?.loadMode?.toUpperCase() || 'BALANCED'} TRAINING
@@ -162,7 +167,7 @@ export function HeadquartersPage() {
       </section>
 
       {/* Asymmetric Showcase: 3D Throne Room + Status Panel */}
-      <GsapScrollSection>
+      <GsapScrollSection animationKey={hunterData && dataReady ? 'loaded' : 'loading'}>
         <div className="pm-asymmetric-row" style={{ alignItems: 'stretch' }}>
           <SpotlightCard className="soul-reaper-id-card" viewCursor style={{ padding: 0, overflow: 'hidden' }}>
             <div className="soul-reaper-id-card__art">
@@ -238,8 +243,12 @@ export function HeadquartersPage() {
         </div>
       </GsapScrollSection>
 
+      <NextFormPreview data={hunterData} />
+
+      <WeeklyStreakCalendar currentStreak={hunter?.current_streak || 0} />
+
       {/* Playmaker Services-Style Inline Stat Matrix */}
-      <ScrollReveal preset="chromatic">
+      <ScrollReveal preset="chromatic" animationKey={dataReady ? 'loaded' : 'loading'}>
         <section>
           <div className="system-eyebrow" style={{ marginBottom: '14px' }}>
             02 / Eight Spiritual Attributes
@@ -284,7 +293,7 @@ export function HeadquartersPage() {
 
       {/* Adaptive Priority Quests Grid */}
       <section>
-        <ScrollReveal preset="chromatic">
+        <ScrollReveal preset="chromatic" animationKey={dataReady ? 'loaded' : 'loading'}>
           <div
             style={{
               display: 'flex',
@@ -318,7 +327,7 @@ export function HeadquartersPage() {
             All daily missions cleared. Open <Link to="/quests" style={{ color: 'var(--pm-yellow)' }}>Quest Board</Link> or <Link to="/mentor" style={{ color: 'var(--pm-yellow)' }}>AI Mentor</Link>.
           </SpotlightCard>
         ) : (
-          <StaggerGrid className="grid-2">
+          <StaggerGrid className="grid-2" animationKey={dataReady ? 'loaded' : 'loading'}>
             {todaysQuests.map((q, idx) => (
               <StaggerItem key={q.id}>
                 <SpotlightCard
@@ -366,7 +375,7 @@ export function HeadquartersPage() {
       </section>
 
       {/* Campaigns & Achievements Asymmetric Footer Row */}
-      <ScrollReveal preset="chromatic">
+      <ScrollReveal preset="chromatic" animationKey={dataReady ? 'loaded' : 'loading'}>
         <div className="pm-asymmetric-row--reverse">
           <SpotlightCard variant="gold">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>

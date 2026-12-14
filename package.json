@@ -5,6 +5,7 @@
   "description": "SHADOW SYSTEM - Solo Leveling-inspired personal life progression RPG",
   "scripts": {
     "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev:full": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server run dev:full\" \"npm --prefix client run dev\"",
     "build": "npm --prefix server install --omit=dev && npm --prefix client install && npm --prefix client run build",
     "start": "npm --prefix server run start",
     "migrate": "npm --prefix server run migrate",

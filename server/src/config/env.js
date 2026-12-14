@@ -57,6 +57,10 @@ export const env = {
   aiProvider: (process.env.AI_PROVIDER || 'none').toLowerCase(),
   aiApiKey: process.env.AI_API_KEY || '',
   aiModel: process.env.AI_MODEL || '',
+  geminiApiKey: process.env.GEMINI_API_KEY || (process.env.AI_PROVIDER?.trim().toLowerCase() === 'gemini' ? process.env.AI_API_KEY : ''),
+  geminiModel: process.env.GEMINI_MODEL || (process.env.AI_PROVIDER?.toLowerCase() === 'gemini' ? process.env.AI_MODEL : '') || 'gemini-3.8-flash',
+  nvidiaApiKey: process.env.NVIDIA_API_KEY || (process.env.AI_PROVIDER?.trim().toLowerCase() === 'nvidia' ? process.env.AI_API_KEY : ''),
+  nvidiaModel: process.env.NVIDIA_MODEL || (process.env.AI_PROVIDER?.toLowerCase() === 'nvidia' ? process.env.AI_MODEL : '') || 'thinkingmachines/inkling-2-mini',
   uploadDir: path.resolve(
     __dirname,
     '../../',

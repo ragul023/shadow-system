@@ -126,4 +126,15 @@ router.post(
   })
 );
 
+router.delete(
+  '/clear-all',
+  asyncHandler(async (req, res) => {
+    const { rowCount } = await query(
+      'DELETE FROM notifications WHERE user_id=$1',
+      [req.auth.userId]
+    );
+    return ok(res, { cleared: true, deletedCount: rowCount });
+  })
+);
+
 export default router;
