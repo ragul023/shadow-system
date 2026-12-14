@@ -1,5 +1,5 @@
-const CACHE_NAME = 'soul-society-bleach-v12';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.webp', '/icon-512.webp', '/apple-touch-icon.webp'];
+const CACHE_NAME = 'soul-society-bleach-v14';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.webp', '/icon-512.webp', '/apple-touch-icon.webp', '/notification-icon.webp', '/notification-badge.webp'];
 const IS_LOCAL_DEVELOPMENT = new URL(self.location.href).searchParams.get('dev') === '1';
 
 self.addEventListener('install', (event) => {
@@ -32,8 +32,8 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'Soul Society';
   const options = {
     body: payload.body || 'A new dispatch is waiting.',
-    icon: '/icon-192.webp',
-    badge: '/icon-192.webp',
+    icon: '/notification-icon.webp',
+    badge: '/notification-badge.webp',
     tag: payload.tag || `soul-society-${Date.now()}`,
     data: { url: payload.url || '/' },
     renotify: false,

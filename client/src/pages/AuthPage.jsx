@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSync } from '../context/SyncContext.jsx';
 import {
   AuroraSystemBackdrop,
   DecryptedText,
@@ -13,6 +14,7 @@ import {
 
 export function AuthPage() {
   const { login } = useAuth();
+  const { online } = useSync();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -92,6 +94,12 @@ export function AuthPage() {
           <h2 className="system-title" style={{ margin: '0 0 18px', fontSize: '1.15rem' }}>
             <KeyRound size={17} /> Sign In
           </h2>
+
+          {!online && (
+            <p role="status" style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', margin: '0 0 16px' }}>
+              You are offline. Sign in once while online to enable offline access on this device.
+            </p>
+          )}
 
           {error && (
             <div

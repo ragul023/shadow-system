@@ -59,7 +59,7 @@ const MOBILE_TABS = [
 ];
 
 export function AppShell() {
-  const { logout } = useAuth();
+  const { logout, offlineMode } = useAuth();
   const { hunterData, notifications, unreadCount, refreshHunter } = useHunter();
   const { settings, updateSettings } = useSettings();
   const { online, pendingCount, syncing, triggerSync } = useSync();
@@ -71,6 +71,7 @@ export function AppShell() {
 
   const hunter = hunterData?.hunter;
   const motionDisabled = settings.reduced_motion || settings.low_performance_mode;
+  const isOffline = !online || offlineMode;
 
   useEffect(() => {
     setMenuOpen(false);
@@ -171,9 +172,9 @@ export function AppShell() {
               }}
               title="Offline Sync Status"
             >
-              {online ? <Wifi size={12} /> : <WifiOff size={12} />}
+              {isOffline ? <WifiOff size={12} /> : <Wifi size={12} />}
               <span className="pm-topbar-col--hide-mobile">
-                {syncing ? 'Syncing' : !online ? `Offline (${pendingCount})` : pendingCount > 0 ? `Sync (${pendingCount})` : 'Synced'}
+                {syncing ? 'Syncing' : isOffline ? `Offline (${pendingCount})` : pendingCount > 0 ? `Sync (${pendingCount})` : 'Synced'}
               </span>
               {pendingCount > 0 && <RefreshCw size={11} />}
             </button>

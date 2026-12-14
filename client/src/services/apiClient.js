@@ -1,4 +1,7 @@
+import { loadLocalCache, saveLocalCache } from '../db/indexedDb.js';
+
 let csrfToken = '';
+let cacheScope = '';
 const API_BASE = '';
 
 export function setCsrfToken(token) {
@@ -7,6 +10,10 @@ export function setCsrfToken(token) {
 
 export function getCsrfToken() {
   return csrfToken;
+}
+
+export function setApiCacheScope(userId) {
+  cacheScope = userId ? String(userId) : '';
 }
 
 export class ApiError extends Error {
@@ -19,6 +26,9 @@ export class ApiError extends Error {
 }
 
 async function request(path, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  const canUseCache = method === 'GET' && cacheScope && path !== '/auth/me' && path !== '/auth/csrf';
+  const cacheKey = canUseCache ? `api:${cacheScope}:${path}` : null;
   const headers = new Headers(options.headers || {});
   const isFormData = options.body instanceof FormData;
   if (!isFormData && !headers.has('Content-Type')) {
@@ -28,14 +38,27 @@ async function request(path, options = {}) {
     headers.set('X-CSRF-Token', csrfToken);
   }
 
-  const resp = await fetch(`${API_BASE}/api${path}`, {
-    ...options,
-    headers,
-    credentials: 'include',
-  });
+  let resp;
+  try {
+    resp = await fetch(`${API_BASE}/api${path}`, {
+      ...options,
+      headers,
+      credentials: 'include',
+    });
+  } catch (error) {
+    if (cacheKey) {
+      const cached = await loadLocalCache(cacheKey).catch(() => null);
+      if (cached !== null) return cached;
+    }
+    throw error;
+  }
 
   const json = await resp.json().catch(() => null);
   if (!resp.ok || !json?.ok) {
+    if (cacheKey && resp.status >= 500) {
+      const cached = await loadLocalCache(cacheKey).catch(() => null);
+      if (cached !== null) return cached;
+    }
     const errObj = json?.error || {};
     throw new ApiError(
       resp.status,
@@ -43,6 +66,9 @@ async function request(path, options = {}) {
       errObj.message || `Request failed (${resp.status})`,
       errObj.details
     );
+  }
+  if (cacheKey) {
+    await saveLocalCache(cacheKey, json.data).catch(() => {});
   }
   return json.data;
 }

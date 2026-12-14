@@ -28,6 +28,21 @@ export async function loadLocalCache(key) {
   return row?.value ?? null;
 }
 
+export async function deleteLocalCache(key) {
+  const db = await getDb();
+  await db.delete('cache', key);
+}
+
+export async function clearLocalCachePrefix(prefix) {
+  const db = await getDb();
+  const tx = db.transaction('cache', 'readwrite');
+  const keys = await tx.store.getAllKeys();
+  await Promise.all(keys
+    .filter((key) => String(key).startsWith(prefix))
+    .map((key) => tx.store.delete(key)));
+  await tx.done;
+}
+
 export async function enqueueOfflineMutation(mutation) {
   const db = await getDb();
   const item = {

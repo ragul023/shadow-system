@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "migrate": "node src/db/migrate.js",
     "auth:reset-password": "node src/scripts/reset-password.js",
+    "auth:reset-data": "node src/scripts/reset-owner-data.js",
     "auth:create-account": "node src/scripts/create-account.js",
     "seed": "node src/db/seed.js",
     "db:init": "node src/db/init.js",

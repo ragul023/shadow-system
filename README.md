@@ -50,6 +50,7 @@ A private, Bleach-inspired personal life progression RPG themed around Soul Reap
 
 - The app has a login only. Create the first account from an interactive server shell with `npm run auth:create-account` in the `server` directory (or `npm --prefix server run auth:create-account` from the repository root). The script privately prompts for the email, display name, and password, and only creates an account when the database has none.
 - Reset an account password with `npm run auth:reset-password` from the `server` directory. The script revokes existing sessions. Passwords must be 12–128 characters and are stored as scrypt hashes.
+- Reset all app data while preserving the owner account and password with `npm run auth:reset-data` from the `server` directory. The script asks for the owner email and requires typing `RESET`; it removes progress, rewards, quests, settings, history, uploaded evidence, and design assets, then provisions fresh starter data. Existing sessions are cleared.
 - Do not pass passwords as command-line arguments or commit them to environment files.
 
 ## Hosted Frontend
