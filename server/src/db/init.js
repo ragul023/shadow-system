@@ -3,7 +3,6 @@ import { fileURLToPath } from 'url';
 import pg from 'pg';
 import { env } from '../config/env.js';
 import { pool, withTransaction } from '../config/database.js';
-import { hashPassword } from '../utils/password.js';
 import { bootstrapHunterAccount } from './bootstrapUser.js';
 import { runMigrations } from './migrate.js';
 import { runSeeds } from './seed.js';
@@ -62,7 +61,6 @@ export async function initializeSystem({
   reset = false,
   resetHunter = false,
   ownerEmail,
-  ownerPassword,
   ownerName,
 } = {}) {
   await ensureDatabaseExists();
@@ -110,44 +108,7 @@ export async function initializeSystem({
     });
   }
 
-  if (ownerEmail && ownerPassword) {
-    if (ownerPassword.length < 12) {
-      throw new Error('Owner password must be at least 12 characters.');
-    }
-    const normalizedEmail = ownerEmail.trim().toLowerCase();
-    const displayName = ownerName || 'Sung Jin-Woo';
-    const pwHash = await hashPassword(ownerPassword);
-
-    await withTransaction(async (client) => {
-      const { rows: existing } = await client.query(
-        'SELECT * FROM users WHERE LOWER(email) = $1 LIMIT 1',
-        [normalizedEmail]
-      );
-      let user = existing[0];
-      if (!user) {
-        const { rows: inserted } = await client.query(
-          `INSERT INTO users (email, password_hash, is_owner)
-           VALUES ($1, $2, TRUE) RETURNING *`,
-          [normalizedEmail, pwHash]
-        );
-        user = inserted[0];
-      } else if (!user.password_hash) {
-        await client.query(
-          'UPDATE users SET password_hash = $2, is_owner = TRUE WHERE id = $1',
-          [user.id, pwHash]
-        );
-      }
-
-      const hunter = await bootstrapHunterAccount(client, user, displayName);
-      console.log(
-        `[INIT] Initialized Hunter "${hunter.hunter_name}" (${normalizedEmail}) with all 8 base stats at 10.00.`
-      );
-    });
-  } else {
-    console.log(
-      '[INIT] No owner credentials supplied (--owner-email & --owner-password). Base tables & catalogs are ready; register via /auth to initialize your Hunter stats.'
-    );
-  }
+  console.log('[INIT] Database catalogs are ready. Use `npm run auth:create-account` to create the app account.');
 
   const { rows: tableRows } = await pool.query(
     `SELECT COUNT(*)::int AS cnt FROM information_schema.tables WHERE table_schema = 'public'`
@@ -164,7 +125,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     reset: Boolean(args.reset),
     resetHunter: Boolean(args['reset-hunter']),
     ownerEmail: args['owner-email'] || process.env.INIT_OWNER_EMAIL || env.ownerEmail,
-    ownerPassword: args['owner-password'] || process.env.INIT_OWNER_PASSWORD || env.ownerPassword,
     ownerName: args['owner-name'] || process.env.INIT_OWNER_NAME || env.ownerName,
   })
     .then(() => pool.end())

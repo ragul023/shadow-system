@@ -7,6 +7,7 @@ import { AppError, asyncHandler, ok } from '../../utils/http.js';
 
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
+const CORE_LOADOUT_SLOTS = ['zanpakuto', 'spiritual_pressure', 'hado', 'combat_skill'];
 
 async function recalculatePowerForUser(client, userId) {
   const { rows: hRows } = await client.query(
@@ -21,18 +22,17 @@ async function recalculatePowerForUser(client, userId) {
     [hunter.id]
   );
   const { rows: equipRows } = await client.query(
-    `SELECT ii.stat_bonuses, ui.upgrade_level
+    `SELECT ii.stat_bonuses
      FROM equipped_items ei
      JOIN user_inventory ui ON ui.id = ei.user_inventory_id
      JOIN inventory_items ii ON ii.id = ui.item_id
-     WHERE ei.user_id = $1`,
-    [userId]
+     WHERE ei.user_id = $1 AND ei.slot_code = ANY($2::text[])`,
+    [userId, CORE_LOADOUT_SLOTS]
   );
   let bonus = 0;
   for (const row of equipRows) {
-    const mult = 1 + (row.upgrade_level || 0) * 0.15;
     for (const v of Object.values(row.stat_bonuses || {})) {
-      bonus += Number(v || 0) * mult;
+      bonus += Number(v || 0);
     }
   }
   const { rows: shadowRows } = await client.query(
@@ -58,15 +58,18 @@ async function recalculatePowerForUser(client, userId) {
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const { rows: slots } = await query('SELECT * FROM equipment_slots ORDER BY sort_order ASC');
+    const { rows: slots } = await query(
+      'SELECT * FROM equipment_slots WHERE code = ANY($1::text[]) ORDER BY sort_order ASC',
+      [CORE_LOADOUT_SLOTS]
+    );
     const { rows: equipped } = await query(
-      `SELECT ei.slot_code, ui.id AS user_inventory_id, ui.upgrade_level,
+      `SELECT ei.slot_code, ui.id AS user_inventory_id,
               ii.id AS item_id, ii.code, ii.name, ii.description, ii.rarity, ii.set_name, ii.stat_bonuses, ii.visual_config
        FROM equipped_items ei
        JOIN user_inventory ui ON ui.id = ei.user_inventory_id
        JOIN inventory_items ii ON ii.id = ui.item_id
-       WHERE ei.user_id = $1`,
-      [req.auth.userId]
+       WHERE ei.user_id = $1 AND ei.slot_code = ANY($2::text[])`,
+      [req.auth.userId, CORE_LOADOUT_SLOTS]
     );
     return ok(res, { slots, equipped });
   })
@@ -80,8 +83,9 @@ router.post(
         `SELECT ui.id, ii.slot_code, ii.name
          FROM user_inventory ui
          JOIN inventory_items ii ON ii.id = ui.item_id
-         WHERE ui.id = $1 AND ui.user_id = $2 AND ui.quantity > 0`,
-        [req.params.userInventoryId, req.auth.userId]
+         WHERE ui.id = $1 AND ui.user_id = $2 AND ui.quantity > 0
+           AND ii.slot_code = ANY($3::text[])`,
+        [req.params.userInventoryId, req.auth.userId, CORE_LOADOUT_SLOTS]
       );
       const item = rows[0];
       if (!item) throw new AppError(404, 'ITEM_NOT_OWNED', 'Owned inventory item not found.');

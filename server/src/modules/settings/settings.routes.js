@@ -6,6 +6,15 @@ import { verifyCsrf } from '../../middleware/csrf.js';
 import { validateBody } from '../../middleware/validate.js';
 import { asyncHandler, ok } from '../../utils/http.js';
 
+const BGM_TRACK_IDS = [
+  'number-one-bankai',
+  'escalon',
+  'clavar-la-espada',
+  'number-one',
+  'standup-be-strong',
+  'treachery',
+];
+
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
 
@@ -29,6 +38,7 @@ router.patch(
       reduced_audio: z.boolean().optional(),
       master_volume: z.number().min(0).max(1).optional(),
       music_volume: z.number().min(0).max(1).optional(),
+      bgm_track: z.enum(BGM_TRACK_IDS).optional(),
       sfx_volume: z.number().min(0).max(1).optional(),
       cinematics_enabled: z.boolean().optional(),
       reduced_motion: z.boolean().optional(),
@@ -37,6 +47,8 @@ router.patch(
       fallback_2d_mode: z.boolean().optional(),
       notifications_in_app: z.boolean().optional(),
       notifications_browser: z.boolean().optional(),
+      notifications_streak: z.boolean().optional(),
+      streak_reminder_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
       ai_mentor_enabled: z.boolean().optional(),
       ai_tone: z.enum(['strict', 'balanced', 'supportive']).optional(),
       privacy_lock: z.boolean().optional(),

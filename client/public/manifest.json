@@ -1,11 +1,25 @@
 {
-  "name": "Soul Society",
-  "short_name": "Soul Society",
-  "description": "Bleach-inspired Soul Reaper training and Bankai progression RPG",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#f5f5f5",
-  "theme_color": "#e10600",
-  "orientation": "any",
-  "icons": [ { "src": "/icon.png", "sizes": "2048x2048", "type": "image/png", "purpose": "any" } ]
+    "name":  "Soul Society",
+    "short_name":  "Soul Society",
+    "description":  "Bleach-inspired Soul Reaper training and Bankai progression RPG",
+    "start_url":  "/",
+    "display":  "standalone",
+    "background_color":  "#f5f5f5",
+    "theme_color":  "#e10600",
+    "orientation":  "any",
+    "icons":  [
+                  {
+                      "purpose":  "any",
+                      "type":  "image/webp",
+                      "sizes":  "192x192",
+                      "src":  "/icon-192.webp"
+                  },
+                  {
+                      "purpose":  "any",
+                      "type":  "image/webp",
+                      "sizes":  "512x512",
+                      "src":  "/icon-512.webp"
+                  }
+              ],
+    "id":  "/"
 }

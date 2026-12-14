@@ -7,6 +7,7 @@ import { validateBody } from '../../middleware/validate.js';
 import { evaluateAchievements } from '../../services/achievementEvaluator.js';
 import { grantProgressionRewards } from '../../services/progressionEngine.js';
 import { AppError, asyncHandler, created, ok } from '../../utils/http.js';
+import { assertOwnedRealm } from '../../services/realmAccess.js';
 
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
@@ -15,9 +16,10 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const { rows: goals } = await query(
-      `SELECT g.*, lc.name AS category_name, lc.color_hex AS category_color
+      `SELECT g.*, lc.name AS category_name, lc.color_hex AS category_color, wr.name AS realm_name
        FROM goals g
        LEFT JOIN life_categories lc ON lc.id = g.category_id
+       LEFT JOIN world_regions wr ON wr.id = g.region_id
        WHERE g.user_id = $1 AND g.status != 'archived'
        ORDER BY g.created_at DESC`,
       [req.auth.userId]
@@ -45,40 +47,49 @@ router.post(
       title: z.string().min(2).max(180),
       description: z.string().max(2000).optional(),
       categoryId: z.string().uuid().nullable().optional(),
+      regionId: z.string().uuid().nullable().optional(),
       horizon: z
         .enum(['daily', 'weekly', 'monthly', 'quarterly', 'yearly', 'multi_year', 'custom'])
         .optional(),
       targetValue: z.number().positive().optional(),
       unit: z.string().max(32).optional(),
       dueDate: z.string().nullable().optional(),
+      dueAt: z.string().datetime({ offset: true }).nullable().optional(),
+      reminderMinutes: z.number().int().min(0).max(10080).nullable().optional(),
       milestones: z
         .array(
           z.object({
             title: z.string().min(2).max(180),
             xpReward: z.number().int().min(50).max(2000).optional(),
+            dueAt: z.string().datetime({ offset: true }).nullable().optional(),
+            reminderMinutes: z.number().int().min(0).max(10080).nullable().optional(),
           })
         )
         .optional(),
     })
   ),
   asyncHandler(async (req, res) => {
-    const { title, description, categoryId, horizon, targetValue, unit, dueDate, milestones } =
+    const { title, description, categoryId, regionId: requestedRegionId, horizon, targetValue, unit, dueDate, dueAt, reminderMinutes, milestones } =
       req.body;
 
     const goal = await withTransaction(async (client) => {
+      const regionId = await assertOwnedRealm(client, req.auth.userId, requestedRegionId);
       const { rows } = await client.query(
-        `INSERT INTO goals (user_id, category_id, title, description, horizon, target_value, unit, due_date)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+        `INSERT INTO goals (user_id, category_id, region_id, title, description, horizon, target_value, unit, due_date, due_at, reminder_minutes)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
          RETURNING *`,
         [
           req.auth.userId,
           categoryId || null,
+          regionId,
           title,
           description || '',
           horizon || 'quarterly',
           targetValue || 100,
           unit || '%',
           dueDate || null,
+          dueAt || null,
+          dueAt ? reminderMinutes ?? 10 : null,
         ]
       );
       const g = rows[0];
@@ -86,9 +97,9 @@ router.post(
       for (let i = 0; i < (milestones || []).length; i++) {
         const m = milestones[i];
         const { rows: mRows } = await client.query(
-          `INSERT INTO goal_milestones (user_id, goal_id, title, xp_reward, sort_order)
-           VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-          [req.auth.userId, g.id, m.title, m.xpReward || 250, i + 1]
+          `INSERT INTO goal_milestones (user_id, goal_id, title, xp_reward, sort_order, due_at, reminder_minutes)
+           VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+          [req.auth.userId, g.id, m.title, m.xpReward || 250, i + 1, m.dueAt || null, m.dueAt ? m.reminderMinutes ?? 10 : null]
         );
         createdMilestones.push(mRows[0]);
       }
@@ -96,6 +107,22 @@ router.post(
     });
 
     return created(res, goal);
+  })
+);
+
+router.patch(
+  '/:id',
+  validateBody(z.object({ regionId: z.string().uuid().nullable().optional() })),
+  asyncHandler(async (req, res) => {
+    const { regionId } = req.body;
+    if (regionId !== undefined) await assertOwnedRealm({ query }, req.auth.userId, regionId);
+    const { rows } = await query(
+      `UPDATE goals SET region_id = CASE WHEN $3::boolean THEN $4::uuid ELSE region_id END,
+         updated_at = NOW() WHERE id = $1 AND user_id = $2 RETURNING *`,
+      [req.params.id, req.auth.userId, regionId !== undefined, regionId ?? null]
+    );
+    if (!rows[0]) throw new AppError(404, 'GOAL_NOT_FOUND', 'Goal not found.');
+    return ok(res, rows[0]);
   })
 );
 
@@ -107,6 +134,8 @@ router.post(
       description: z.string().max(1000).optional(),
       xpReward: z.number().int().min(50).max(2000).optional(),
       dueDate: z.string().nullable().optional(),
+      dueAt: z.string().datetime({ offset: true }).nullable().optional(),
+      reminderMinutes: z.number().int().min(0).max(10080).nullable().optional(),
     })
   ),
   asyncHandler(async (req, res) => {
@@ -117,8 +146,8 @@ router.post(
     if (!goalRows[0]) throw new AppError(404, 'GOAL_NOT_FOUND', 'Goal not found.');
 
     const { rows } = await query(
-      `INSERT INTO goal_milestones (user_id, goal_id, title, description, xp_reward, due_date)
-       VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+      `INSERT INTO goal_milestones (user_id, goal_id, title, description, xp_reward, due_date, due_at, reminder_minutes)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
       [
         req.auth.userId,
         req.params.goalId,
@@ -126,6 +155,8 @@ router.post(
         req.body.description || '',
         req.body.xpReward || 250,
         req.body.dueDate || null,
+        req.body.dueAt || null,
+        req.body.dueAt ? req.body.reminderMinutes ?? 10 : null,
       ]
     );
     return created(res, rows[0]);
@@ -137,7 +168,8 @@ router.post(
   asyncHandler(async (req, res) => {
     const result = await withTransaction(async (client) => {
       const { rows } = await client.query(
-        `SELECT * FROM goal_milestones WHERE id = $1 AND user_id = $2 FOR UPDATE`,
+        `SELECT gm.*, g.region_id FROM goal_milestones gm JOIN goals g ON g.id = gm.goal_id
+         WHERE gm.id = $1 AND gm.user_id = $2 FOR UPDATE OF gm, g`,
         [req.params.milestoneId, req.auth.userId]
       );
       const m = rows[0];
@@ -176,6 +208,7 @@ router.post(
         statDeltas: { wisdom: 1.2, discipline: 1.0 },
         sourceType: 'milestone',
         sourceId: m.id,
+        regionId: m.region_id,
         idempotencyKey: `milestone:${m.id}`,
         reason: `Milestone achieved: ${m.title}`,
         incrementMilestoneCount: true,

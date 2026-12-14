@@ -44,6 +44,9 @@ export const env = {
   ),
   cookieSameSite: process.env.COOKIE_SAME_SITE || 'lax',
   sessionTtlHours: Number(process.env.SESSION_TTL_HOURS || 168),
+  webPushPublicKey: process.env.WEB_PUSH_PUBLIC_KEY || '',
+  webPushPrivateKey: process.env.WEB_PUSH_PRIVATE_KEY || '',
+  webPushSubject: process.env.WEB_PUSH_SUBJECT || 'mailto:admin@example.com',
   registrationOpen: parseBool(process.env.REGISTRATION_OPEN, false),
   ownerEmail: (process.env.OWNER_EMAIL || process.env.OWNER_GOOGLE_EMAIL || '')
     .trim()
@@ -61,3 +64,23 @@ export const env = {
   ),
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB || 10),
 };
+
+export function validateRuntimeEnvironment() {
+  if (!env.isProd) return;
+
+  const problems = [];
+  if (!process.env.DATABASE_URL) problems.push('DATABASE_URL must be set.');
+  if (!process.env.SESSION_SECRET || env.sessionSecret.length < 64 || env.sessionSecret.startsWith('dev-only-')) {
+    problems.push('SESSION_SECRET must be a unique random value of at least 64 characters.');
+  }
+  if (!env.cookieSecure) problems.push('COOKIE_SECURE must be true in production.');
+  if (env.cookieSameSite === 'none' && !env.cookieSecure) {
+    problems.push('COOKIE_SECURE must be true when COOKIE_SAME_SITE is none.');
+  }
+  if (!Number.isInteger(env.port) || env.port < 1 || env.port > 65535) {
+    problems.push('PORT must be an integer between 1 and 65535.');
+  }
+  if (problems.length) {
+    throw new Error(`Production environment is incomplete:\n- ${problems.join('\n- ')}`);
+  }
+}

@@ -7,10 +7,15 @@ import './styles/glass.css';
 import './styles/animations.css';
 import './styles/layout.css';
 import './styles/fx.css';
+import './styles/zanpakuto.css';
+import './styles/achievements.css';
+import './styles/incursion.css';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+const isLocalDevelopment = import.meta.env.DEV && window.isSecureContext;
+
+if ('serviceWorker' in navigator && (import.meta.env.PROD || isLocalDevelopment)) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register(isLocalDevelopment ? '/sw.js?dev=1' : '/sw.js').catch(() => {});
   });
 }
 

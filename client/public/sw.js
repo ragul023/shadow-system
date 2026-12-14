@@ -1,23 +1,67 @@
-const CACHE_NAME = 'soul-society-bleach-v5';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.png'];
+const CACHE_NAME = 'soul-society-bleach-v12';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.webp', '/icon-512.webp', '/apple-touch-icon.webp'];
+const IS_LOCAL_DEVELOPMENT = new URL(self.location.href).searchParams.get('dev') === '1';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
-  );
+  if (!IS_LOCAL_DEVELOPMENT) {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    );
+  }
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
+  if (!IS_LOCAL_DEVELOPMENT) {
+    event.waitUntil(
+      caches.keys().then((keys) =>
+        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      )
+    );
+  }
   self.clients.claim();
 });
 
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data?.text() || '' };
+  }
+  const title = payload.title || 'Soul Society';
+  const options = {
+    body: payload.body || 'A new dispatch is waiting.',
+    icon: '/icon-192.webp',
+    badge: '/icon-192.webp',
+    tag: payload.tag || `soul-society-${Date.now()}`,
+    data: { url: payload.url || '/' },
+    renotify: false,
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const requestedUrl = new URL(event.notification.data?.url || '/', self.location.origin);
+  const targetUrl = requestedUrl.origin === self.location.origin ? requestedUrl.href : `${self.location.origin}/`;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if ('focus' in client) {
+        await client.focus();
+        if (client.navigate && client.url !== targetUrl) await client.navigate(targetUrl);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(targetUrl);
+  })());
+});
+
 self.addEventListener('fetch', (event) => {
+  // Let Vite handle modules, HMR, and source maps normally during local development.
+  if (IS_LOCAL_DEVELOPMENT) return;
+
   const { request } = event;
   const url = new URL(request.url);
 

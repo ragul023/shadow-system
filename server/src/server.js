@@ -1,11 +1,11 @@
 import os from 'os';
 import { createApp } from './app.js';
 import { pool } from './config/database.js';
-import { env } from './config/env.js';
+import { env, validateRuntimeEnvironment } from './config/env.js';
 import { runMigrations } from './db/migrate.js';
 import { runSeeds } from './db/seed.js';
-import { bootstrapConfiguredOwner } from './db/bootstrapOwner.js';
 import { resetDatabaseOnce } from './db/resetOnStartup.js';
+import { startPushNotificationScheduler } from './services/pushNotificationService.js';
 
 function getLanAddresses() {
   const interfaces = os.networkInterfaces();
@@ -22,14 +22,19 @@ function getLanAddresses() {
 
 async function start() {
   try {
+    validateRuntimeEnvironment();
+    console.log('[BOOT] Checking database startup state...');
     const resetPerformed = await resetDatabaseOnce();
     if (!resetPerformed) {
-      await runMigrations();
+      console.log('[BOOT] Applying pending migrations...');
+      const appliedMigrations = await runMigrations();
+      console.log(`[BOOT] Migrations complete (${appliedMigrations.length} newly applied).`);
+      console.log('[BOOT] Seeding system catalogs...');
       await runSeeds();
-      await bootstrapConfiguredOwner();
+      console.log('[BOOT] System catalogs ready.');
     }
   } catch (err) {
-    console.error('[BOOT] Database migration/seed failed:', err.message);
+    console.error('[BOOT] Startup configuration/database initialization failed:', err.message);
     process.exit(1);
   }
 
@@ -43,9 +48,15 @@ async function start() {
       console.log(`[SHADOW SYSTEM API] LAN:   http://${ip}:${env.port}`);
     }
   });
+  const stopPushScheduler = startPushNotificationScheduler();
+  server.on('error', (err) => {
+    console.error(`[SHADOW SYSTEM API] Failed to listen on port ${env.port}:`, err.message);
+    process.exitCode = 1;
+  });
 
   const shutdown = async () => {
     console.log('[SHADOW SYSTEM API] Shutting down gracefully...');
+    stopPushScheduler();
     server.close(async () => {
       await pool.end();
       process.exit(0);

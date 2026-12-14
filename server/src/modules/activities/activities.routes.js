@@ -6,6 +6,7 @@ import { verifyCsrf } from '../../middleware/csrf.js';
 import { uploadEvidence } from '../../middleware/upload.js';
 import { validateBody } from '../../middleware/validate.js';
 import { AppError, asyncHandler, created, ok } from '../../utils/http.js';
+import { assertOwnedRealm } from '../../services/realmAccess.js';
 
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
@@ -33,14 +34,28 @@ router.post(
       title: z.string().min(2).max(180),
       questId: z.string().uuid().nullable().optional(),
       categoryId: z.string().uuid().nullable().optional(),
+      regionId: z.string().uuid().nullable().optional(),
     })
   ),
   asyncHandler(async (req, res) => {
-    const { rows } = await query(
-      `INSERT INTO activity_sessions (user_id, quest_id, category_id, title, status, last_resumed_at)
-       VALUES ($1,$2,$3,$4,'running',NOW()) RETURNING *`,
-      [req.auth.userId, req.body.questId || null, req.body.categoryId || null, req.body.title]
-    );
+    const rows = await withTransaction(async (client) => {
+      let regionId = req.body.regionId || null;
+      if (req.body.questId) {
+        const { rows: questRows } = await client.query(
+          'SELECT region_id FROM quests WHERE id = $1 AND user_id = $2',
+          [req.body.questId, req.auth.userId]
+        );
+        if (!questRows[0]) throw new AppError(404, 'QUEST_NOT_FOUND', 'Quest not found.');
+        regionId = questRows[0].region_id;
+      }
+      await assertOwnedRealm(client, req.auth.userId, regionId);
+      const { rows: sessionRows } = await client.query(
+        `INSERT INTO activity_sessions (user_id, quest_id, category_id, region_id, title, status, last_resumed_at)
+         VALUES ($1,$2,$3,$4,$5,'running',NOW()) RETURNING *`,
+        [req.auth.userId, req.body.questId || null, req.body.categoryId || null, regionId, req.body.title]
+      );
+      return sessionRows;
+    });
     return created(res, rows[0]);
   })
 );

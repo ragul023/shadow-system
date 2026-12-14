@@ -4,6 +4,7 @@ build/
 .env
 server/.env
 client/.env
+client/certs/*.pem
 server/uploads/
 *.log
 .DS_Store

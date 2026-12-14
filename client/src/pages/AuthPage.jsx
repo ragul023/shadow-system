@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { KeyRound, UserPlus } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   AuroraSystemBackdrop,
@@ -12,13 +12,10 @@ import {
 } from '../components/fx/index.js';
 
 export function AuthPage() {
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('Sung Jin-Woo');
-  const [setupToken, setSetupToken] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -27,16 +24,7 @@ export function AuthPage() {
     setBusy(true);
     setError('');
     try {
-      if (mode === 'login') {
-        await login({ email, password });
-      } else {
-        await register({
-          email,
-          password,
-          displayName,
-          ...(setupToken ? { setupToken } : {}),
-        });
-      }
+      await login({ email, password });
       navigate('/opening');
     } catch (err) {
       setError(err.message || 'Authentication failed.');
@@ -75,7 +63,7 @@ export function AuthPage() {
           zIndex: 3,
         }}
       >
-        <img className="system-brand-mark" src="/icon.png" alt="" />
+        <img className="system-brand-mark" src="/icon-192.webp" alt="" />
         <span>Soul Society</span>
       </div>
 
@@ -101,30 +89,9 @@ export function AuthPage() {
         </div>
 
         <SpotlightCard variant="glow" style={{ padding: '28px' }}>
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
-            <button
-              type="button"
-              className={`sys-btn ${mode === 'login' ? 'sys-btn--primary' : 'sys-btn--ghost'}`}
-              style={{ flex: 1 }}
-              onClick={() => {
-                setMode('login');
-                setError('');
-              }}
-            >
-              <KeyRound size={15} /> Sign In
-            </button>
-            <button
-              type="button"
-              className={`sys-btn ${mode === 'register' ? 'sys-btn--primary' : 'sys-btn--ghost'}`}
-              style={{ flex: 1 }}
-              onClick={() => {
-                setMode('register');
-                setError('');
-              }}
-            >
-              <UserPlus size={15} /> Awaken Account
-            </button>
-          </div>
+          <h2 className="system-title" style={{ margin: '0 0 18px', fontSize: '1.15rem' }}>
+            <KeyRound size={17} /> Sign In
+          </h2>
 
           {error && (
             <div
@@ -142,19 +109,6 @@ export function AuthPage() {
           )}
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {mode === 'register' && (
-              <input
-                className="sys-input"
-                type="text"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Soul Reaper Name"
-                minLength={2}
-                maxLength={60}
-                required
-              />
-            )}
-
             <input
               className="sys-input"
               type="email"
@@ -168,7 +122,7 @@ export function AuthPage() {
             <input
               className="sys-input"
               type="password"
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password (min 12 characters)"
@@ -177,24 +131,8 @@ export function AuthPage() {
               required
             />
 
-            {mode === 'register' && (
-              <input
-                className="sys-input"
-                type="password"
-                autoComplete="off"
-                value={setupToken}
-                onChange={(e) => setSetupToken(e.target.value)}
-                placeholder="Owner setup key (required for initial/private account)"
-                maxLength={256}
-              />
-            )}
-
             <ShimmerButton type="submit" disabled={busy} style={{ marginTop: '4px', width: '100%' }}>
-              {busy
-                ? 'Synchronizing...'
-                : mode === 'login'
-                ? 'Enter Soul Society'
-                : 'Join the Soul Reapers'}
+              {busy ? 'Synchronizing...' : 'Enter Soul Society'}
             </ShimmerButton>
           </form>
         </SpotlightCard>

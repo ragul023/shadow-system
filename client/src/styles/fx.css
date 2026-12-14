@@ -36,11 +36,11 @@
 }
 
 .pm-orbs-backdrop--world {
-  --pm-backdrop-image: url('/assets/Bleach/rukia-kuchiki-3840x2160-10498.png');
+  --pm-backdrop-image: url('/assets/Bleach/rukia-kuchiki-3840x2160-10498.webp');
 }
 
 .pm-orbs-backdrop--dungeons {
-  --pm-backdrop-image: url('/assets/Bleach/sosuke-aizen-black-3840x2160-14622.png');
+  --pm-backdrop-image: url('/assets/Bleach/sosuke-aizen-black-3840x2160-14622.webp');
 }
 
 .pm-orbs-backdrop--inventory {

@@ -17,8 +17,10 @@ import { useHunter } from '../context/HunterContext.jsx';
 import { useSync } from '../context/SyncContext.jsx';
 import { enqueueOfflineMutation, loadLocalCache, saveLocalCache } from '../db/indexedDb.js';
 import { api } from '../services/apiClient.js';
+import { istDateTimeInputToIso, toIstDateTimeInput } from '../services/istDateTime.js';
 import { HoloPanel } from '../components/common/HoloPanel.jsx';
 import { Modal } from '../components/common/Modal.jsx';
+import { RealmSelect } from '../components/realms/RealmSelect.jsx';
 import {
   DecryptedText,
   ScrollReveal,
@@ -35,6 +37,7 @@ export function QuestBoardPage() {
   const [quests, setQuests] = useState([]);
   const [habits, setHabits] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [regions, setRegions] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
   const [activeTimer, setActiveTimer] = useState(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -51,6 +54,7 @@ export function QuestBoardPage() {
     name: '',
     description: '',
     categoryId: '',
+    regionId: '',
     campaignId: '',
     questType: 'side',
     difficulty: 'normal',
@@ -58,22 +62,26 @@ export function QuestBoardPage() {
     primaryStat: 'focus',
     secondaryStat: 'discipline',
     recurrenceFrequency: '',
+    dueAt: '',
+    reminderMinutes: '5',
   });
-  const [habitForm, setHabitForm] = useState({ name: '', description: '', difficulty: 'easy' });
+  const [habitForm, setHabitForm] = useState({ name: '', description: '', difficulty: 'easy', regionId: '', reminderTime: '' });
 
   const loadAll = useCallback(async () => {
     try {
-      const [q, h, cat, camp, acts] = await Promise.all([
+      const [q, h, cat, camp, acts, realmList] = await Promise.all([
         api.get('/quests'),
         api.get('/habits'),
         api.get('/categories'),
         api.get('/campaigns'),
         api.get('/activities'),
+        api.get('/world'),
       ]);
       setQuests(q || []);
       setHabits(h || []);
       setCategories(cat || []);
       setCampaigns(camp || []);
+      setRegions(realmList || []);
       await saveLocalCache('questsList', q || []);
       const running = (acts || []).find((a) => a.status === 'running' || a.status === 'paused');
       if (running) setActiveTimer(running);
@@ -109,9 +117,12 @@ export function QuestBoardPage() {
       name: form.name,
       description: form.description,
       categoryId: form.categoryId || null,
+      regionId: form.regionId || null,
       campaignId: form.campaignId || null,
       questType: form.questType,
       difficulty: form.difficulty,
+      dueDate: !form.recurrenceFrequency ? istDateTimeInputToIso(form.dueAt) : null,
+      reminderMinutes: !form.recurrenceFrequency && form.dueAt ? Number(form.reminderMinutes) : null,
       estimatedMinutes: Number(form.estimatedMinutes || 30),
       statRewards: { [form.primaryStat]: 0.6, [form.secondaryStat]: 0.4 },
       recurrence: form.recurrenceFrequency ? { frequency: form.recurrenceFrequency, intervalCount: 1 } : null,
@@ -128,7 +139,7 @@ export function QuestBoardPage() {
       await api.post('/quests', payload);
       soundEngine.playSfx('quest_accept');
       setQuestModalOpen(false);
-      setForm({ ...form, name: '', description: '' });
+      setForm({ ...form, name: '', description: '', dueAt: '', reminderMinutes: '5' });
       await loadAll();
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Error', message: err.message });
@@ -166,6 +177,7 @@ export function QuestBoardPage() {
         title: q.name,
         questId: q.id,
         categoryId: q.category_id,
+        regionId: q.region_id,
       });
       setActiveTimer(s);
     } catch (err) {
@@ -214,9 +226,9 @@ export function QuestBoardPage() {
 
   const createHabit = async (e) => {
     e.preventDefault();
-    await api.post('/habits', habitForm);
+    await api.post('/habits', { ...habitForm, regionId: habitForm.regionId || null, reminderTime: habitForm.reminderTime || null });
     setHabitModalOpen(false);
-    setHabitForm({ name: '', description: '', difficulty: 'easy' });
+    setHabitForm({ name: '', description: '', difficulty: 'easy', regionId: '', reminderTime: '' });
     await loadAll();
   };
 
@@ -260,6 +272,7 @@ export function QuestBoardPage() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <span className="sys-badge">{q.quest_type === 'daily_main' ? 'Daily Main' : q.quest_type === 'daily_secondary' ? 'Daily Secondary' : q.quest_type === 'side' ? 'Side Quest' : q.quest_type}</span>
             <span className="sys-badge">{q.difficulty}</span>
             <span className="sys-badge sys-badge--gold">+{q.xp_reward} XP</span>
             {q.recurrence_frequency && <span className="sys-badge sys-badge--purple">{q.recurrence_frequency}</span>}
@@ -278,6 +291,11 @@ export function QuestBoardPage() {
               {q.description}
             </div>
           )}
+          {q.realm_name && <div className="system-eyebrow" style={{ marginTop: '5px' }}>Realm: {q.realm_name}</div>}
+          {q.due_date && <div style={{ marginTop: 5, fontSize: '.75rem', color: 'var(--gold)' }}>Due {new Date(q.due_date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} IST</div>}
+          <select className="sys-select" aria-label={`Assign ${q.name} to realm`} value={q.region_id || ''} onChange={async (event) => { try { await api.patch(`/quests/${q.id}`, { regionId: event.target.value || null }); await loadAll(); } catch (error) { pushToast({ tone: 'warn', title: 'Could Not Move Quest', message: error.message }); } }} style={{ marginTop: 7, maxWidth: 260, fontSize: '.72rem' }}>
+            <option value="">No realm assigned</option>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
+          </select>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
@@ -325,6 +343,22 @@ export function QuestBoardPage() {
     </StaggerItem>
   );
 
+  const renderQuestSection = (title, type, entries) => (
+    <section key={type} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+        <h2 className="system-title" style={{ margin: 0, fontSize: '1.02rem' }}>{title}</h2>
+        <button type="button" className="sys-btn sys-btn--ghost" onClick={() => { setForm((prev) => ({ ...prev, questType: type, name: '', description: '', dueAt: '', reminderMinutes: '5' })); setQuestModalOpen(true); }}>
+          <Plus size={14} /> Create {title}
+        </button>
+      </div>
+      {entries.length ? <StaggerGrid className="grid-3">{entries.map(renderQuestCard)}</StaggerGrid> : (
+        <p style={{ margin: 0, padding: '12px 14px', border: '1px dashed var(--border-subtle)', borderRadius: 8, color: 'var(--text-secondary)', fontSize: '.82rem' }}>
+          No {title.toLowerCase()} yet. Create one to add it to your board.
+        </p>
+      )}
+    </section>
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Active Timer Bar */}
@@ -364,6 +398,12 @@ export function QuestBoardPage() {
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button type="button" className="sys-btn" onClick={() => setHabitModalOpen(true)}>
                 <Plus size={16} /> New Habit
+              </button>
+              <button type="button" className="sys-btn sys-btn--ghost" onClick={() => { setForm((prev) => ({ ...prev, questType: 'daily_secondary' })); setQuestModalOpen(true); }}>
+                <Plus size={15} /> Daily Secondary
+              </button>
+              <button type="button" className="sys-btn sys-btn--ghost" onClick={() => { setForm((prev) => ({ ...prev, questType: 'side' })); setQuestModalOpen(true); }}>
+                <Plus size={15} /> Side Quest
               </button>
               <ShimmerButton onClick={() => setQuestModalOpen(true)}>
                 <Plus size={16} /> New Quest
@@ -433,6 +473,12 @@ export function QuestBoardPage() {
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                     Streak: <strong style={{ color: 'var(--gold)' }}>{h.current_streak}d</strong> (Best {h.longest_streak}d)
                   </div>
+                  <select className="sys-select" aria-label={`Assign ${h.name} to realm`} value={h.region_id || ''} onChange={async (event) => { await api.patch(`/habits/${h.id}`, { regionId: event.target.value || null }); await loadAll(); }} style={{ marginTop: 6, maxWidth: 220, fontSize: '.72rem' }}>
+                    <option value="">No realm assigned</option>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
+                  </select>
+                  <div style={{ marginTop: 6, fontSize: '.72rem', color: 'var(--text-secondary)' }}>
+                    {h.reminder_time ? `Reminder: ${h.reminder_time.slice(0, 5)} IST` : 'No timed reminder'}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -474,7 +520,17 @@ export function QuestBoardPage() {
           )}
         </div>
       ) : (
-        <StaggerGrid className="grid-3">{filtered.map(renderQuestCard)}</StaggerGrid>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {renderQuestSection('Daily Main', 'daily_main', filtered.filter((q) => q.quest_type === 'daily_main'))}
+          {renderQuestSection('Daily Secondary', 'daily_secondary', filtered.filter((q) => q.quest_type === 'daily_secondary'))}
+          {renderQuestSection('Side Quests', 'side', filtered.filter((q) => q.quest_type === 'side'))}
+          {filtered.some((q) => !['daily_main', 'daily_secondary', 'side'].includes(q.quest_type)) && (
+            <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <h2 className="system-title" style={{ margin: 0, fontSize: '1.02rem' }}>Other Missions</h2>
+              <StaggerGrid className="grid-3">{filtered.filter((q) => !['daily_main', 'daily_secondary', 'side'].includes(q.quest_type)).map(renderQuestCard)}</StaggerGrid>
+            </section>
+          )}
+        </div>
       )}
 
       {/* Create Quest Modal */}
@@ -509,6 +565,27 @@ export function QuestBoardPage() {
               <option value="story">Campaign Story</option>
             </select>
           </div>
+          {!form.recurrenceFrequency ? (
+            <div className="grid-2">
+              <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
+                Deadline (IST)
+                <input className="sys-input" type="datetime-local" min={toIstDateTimeInput()} value={form.dueAt} onChange={(e) => setForm({ ...form, dueAt: e.target.value })} />
+              </label>
+              <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
+                Remind me
+                <select className="sys-select" value={form.reminderMinutes} onChange={(e) => setForm({ ...form, reminderMinutes: e.target.value })}>
+                  <option value="0">At the deadline</option>
+                  <option value="5">5 minutes before</option>
+                  <option value="10">10 minutes before</option>
+                  <option value="15">15 minutes before</option>
+                  <option value="30">30 minutes before</option>
+                  <option value="60">1 hour before</option>
+                </select>
+              </label>
+            </div>
+          ) : (
+            <p style={{ margin: 0, fontSize: '.75rem', color: 'var(--text-secondary)' }}>One-time deadlines are available for non-recurring quests.</p>
+          )}
           <div className="grid-2">
             <select className="sys-select" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
               <option value="">Life Category (Optional)</option>
@@ -523,6 +600,7 @@ export function QuestBoardPage() {
               ))}
             </select>
           </div>
+          <RealmSelect regions={regions} value={form.regionId} onChange={(regionId) => setForm({ ...form, regionId })} />
           <div className="grid-3">
             <input
               className="sys-input"
@@ -567,6 +645,12 @@ export function QuestBoardPage() {
             <option value="normal">Normal</option>
             <option value="hard">Hard</option>
           </select>
+          <label style={{ fontSize: '.82rem', color: 'var(--text-secondary)' }}>
+            Daily reminder time (IST, optional)
+            <input className="sys-input" type="time" value={habitForm.reminderTime} onChange={(e) => setHabitForm({ ...habitForm, reminderTime: e.target.value })} />
+            <span style={{ display: 'block', marginTop: 4, fontSize: '.74rem' }}>Leave blank for a non-timed habit. Enable Browser Push in Settings to receive the reminder.</span>
+          </label>
+          <RealmSelect regions={regions} value={habitForm.regionId} onChange={(regionId) => setHabitForm({ ...habitForm, regionId })} />
           <button type="submit" className="sys-btn sys-btn--primary">Create Habit</button>
         </form>
       </Modal>

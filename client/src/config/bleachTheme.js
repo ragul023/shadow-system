@@ -1,15 +1,17 @@
 const BLEACH_RANKS = {
-  E: { name: 'Unseated Soul Reaper', title: 'First Asauchi' },
-  D: { name: 'Seated Soul Reaper', title: 'Zanpakuto Bond' },
-  C: { name: 'Shikai', title: 'First Release' },
-  B: { name: 'Bankai', title: 'Complete Release' },
-  A: { name: 'Soul Reaper Captain', title: 'Gotei 13 Captain' },
-  S: { name: 'Visored Captain', title: 'Hollowfied Bankai' },
-  NATIONAL: { name: 'Royal Guard', title: 'Squad Zero' },
-  SS: { name: 'True Bankai', title: 'True Zanpakuto' },
-  SSS: { name: 'Final Getsuga Tensho', title: 'Mugetsu' },
-  MONARCH: { name: 'Soul King Candidate', title: 'Transcendent Reiatsu' },
-  SHADOW_MONARCH: { name: 'True Bankai: Final Form', title: 'Beyond the Blade' },
+  E: { name: 'Substitute Soul Reaper', title: "Karakura's Substitute" },
+  D: { name: 'Bankai', title: 'Bankai Wielder' },
+  C: { name: 'Inner Hollow Awakening', title: 'Inner Hollow Tamer' },
+  B: { name: 'Vizard / Hollow Mask', title: 'Visored Soul Reaper' },
+  A: { name: 'Vasto Lorde', title: 'Vasto Lorde Form' },
+  S: { name: 'Dangai / Mugetsu', title: 'Mugetsu Adept' },
+  NATIONAL: { name: 'Fullbringer', title: 'Fullbring Awakening' },
+  SS: { name: 'Fullbringer Bankai', title: 'Restored Soul Reaper' },
+  SSS: { name: 'TYBW Shikai', title: 'Thousand-Year Blood War Shikai' },
+  MONARCH: { name: 'True Shikai', title: 'Dual Zangetsu Wielder' },
+  SHADOW_MONARCH: { name: 'Hollow Shikai', title: 'Hollow Shikai Unleashed' },
+  HORN_OF_SALVATION: { name: 'Horn of Salvation', title: 'Horn of Salvation Unleashed' },
+  HORN_TRUE_BANKAI: { name: 'True Bankai', title: 'True Bankai Wielder' },
 };
 
 export function bleachRank(code, fallbackName = '', fallbackTitle = '') {

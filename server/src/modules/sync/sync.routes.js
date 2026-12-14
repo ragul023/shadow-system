@@ -6,6 +6,7 @@ import { verifyCsrf } from '../../middleware/csrf.js';
 import { validateBody } from '../../middleware/validate.js';
 import { calculateQuestRewards, grantProgressionRewards } from '../../services/progressionEngine.js';
 import { asyncHandler, ok } from '../../utils/http.js';
+import { assertOwnedRealm } from '../../services/realmAccess.js';
 
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
@@ -44,15 +45,20 @@ router.post(
         let conflictReason = null;
 
         if (op.action === 'create_quest') {
+          const regionId = await assertOwnedRealm(client, userId, op.payload.regionId || null);
           await client.query(
-            `INSERT INTO quests (user_id, source_type, quest_type, name, description, difficulty, estimated_minutes, client_updated_at)
-             VALUES ($1,'user',$2,$3,$4,$5,$6,$7)`,
+            `INSERT INTO quests (user_id, category_id, region_id, source_type, quest_type, name, description, difficulty, due_date, reminder_minutes, estimated_minutes, client_updated_at)
+             VALUES ($1,$2,$3,'user',$4,$5,$6,$7,$8,$9,$10,$11)`,
             [
               userId,
+              op.payload.categoryId || null,
+              regionId,
               op.payload.questType || 'side',
               op.payload.name || 'Offline Quest',
               op.payload.description || '',
               op.payload.difficulty || 'normal',
+              op.payload.dueDate || null,
+              op.payload.dueDate ? Number(op.payload.reminderMinutes ?? 5) : null,
               op.payload.estimatedMinutes || 30,
               op.clientTimestamp,
             ]
@@ -112,6 +118,7 @@ router.post(
               statDeltas: calc.statDeltas,
               sourceType: 'quest_sync',
               sourceId: quest.id,
+              regionId: quest.region_id,
               idempotencyKey: `sync:${op.clientMutationId}`,
               reason: `Offline sync completion: ${quest.name}`,
               incrementQuestCount: true,

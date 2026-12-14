@@ -1,13 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Edit3, Award, History, Shield } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Plus, Edit3, Award, History, Shield, Image as ImageIcon, Check } from 'lucide-react';
 import { STAT_META } from '../config/constants.js';
 import { bleachRank } from '../config/bleachTheme.js';
 import { useHunter } from '../context/HunterContext.jsx';
+import { useSettings } from '../context/SettingsContext.jsx';
 import { api } from '../services/apiClient.js';
+import { progressionSoundFor } from '../audio/progressionSounds.js';
+import { soundEngine } from '../audio/soundEngine.js';
+import { DEFAULT_PROFILE_ICON, notifyProfileIconChanged, progressionDialogue, progressionRewardAssets } from '../config/progressionRewards.js';
 import { HoloPanel } from '../components/common/HoloPanel.jsx';
 import { Modal } from '../components/common/Modal.jsx';
-import { RankEmblem } from '../components/hunter/RankEmblem.jsx';
 import { StatRadarChart } from '../components/hunter/StatRadarChart.jsx';
+import { ZanpakutoReveal } from '../components/inventory/ZanpakutoReveal.jsx';
 import {
   AnimatedNumber,
   DecryptedText,
@@ -16,13 +20,19 @@ import {
 } from '../components/fx/index.js';
 
 export function ProfilePage() {
-  const { hunterData, assetUrls, refreshHunter, pushToast } = useHunter();
+  const { hunterData, refreshHunter, pushToast } = useHunter();
+  const { settings } = useSettings();
   const [ranksData, setRanksData] = useState({ ranks: [] });
   const [statHistory, setStatHistory] = useState([]);
   const [achievements, setAchievements] = useState([]);
   const [correctModal, setCorrectModal] = useState(null);
   const [correctVal, setCorrectVal] = useState('');
   const [correctReason, setCorrectReason] = useState('');
+  const [selectedReward, setSelectedReward] = useState(null);
+  const [progressionItemReveal, setProgressionItemReveal] = useState(null);
+  const [claiming, setClaiming] = useState(false);
+  const progressionAudioRef = useRef(null);
+  const releaseProgressionBgmRef = useRef(null);
 
   const loadExtras = async () => {
     try {
@@ -42,7 +52,25 @@ export function ProfilePage() {
   useEffect(() => {
     refreshHunter();
     loadExtras();
+    const refreshRanksOnFocus = () => loadExtras();
+    window.addEventListener('focus', refreshRanksOnFocus);
+    return () => window.removeEventListener('focus', refreshRanksOnFocus);
   }, [refreshHunter]);
+
+  useEffect(() => () => {
+    progressionAudioRef.current?.pause();
+    releaseProgressionBgmRef.current?.();
+    progressionAudioRef.current = null;
+    releaseProgressionBgmRef.current = null;
+  }, []);
+
+  const closeRewardPopup = () => {
+    progressionAudioRef.current?.pause();
+    releaseProgressionBgmRef.current?.();
+    progressionAudioRef.current = null;
+    releaseProgressionBgmRef.current = null;
+    setSelectedReward(null);
+  };
 
   const allocatePoint = async (statKey) => {
     try {
@@ -80,6 +108,48 @@ export function ProfilePage() {
   const hunter = hunterData?.hunter;
   const stats = hunterData?.stats || {};
   const evolutions = hunterData?.evolutions || [];
+  const claimedRanks = ranksData.claims || [];
+  const activeBadgeRank = ranksData.ranks.find((rank) => rank.code === ranksData.activeBadgeRankCode);
+  const activeBadgeAssets = progressionRewardAssets(activeBadgeRank?.code);
+
+  const claimReward = async () => {
+    if (!selectedReward || claiming) return;
+    setClaiming(true);
+    try {
+      const result = await api.post(`/ranks/${selectedReward.code}/claim`);
+      if (result?.claim?.is_equipped) notifyProfileIconChanged(selectedReward.code);
+      if (settings.audio_enabled && Number(settings.sfx_volume) > 0) {
+        progressionAudioRef.current?.pause();
+        releaseProgressionBgmRef.current?.();
+        releaseProgressionBgmRef.current = soundEngine.pauseBgmForEffect();
+        const audio = new Audio(progressionSoundFor(selectedReward.code));
+        audio.loop = true;
+        audio.volume = Math.min(1, Number(settings.master_volume) * Number(settings.sfx_volume));
+        progressionAudioRef.current = audio;
+        audio.play().catch(() => {});
+      }
+      setSelectedReward({ ...selectedReward, justClaimed: true });
+      if (result?.progressionItem) setProgressionItemReveal(result.progressionItem);
+      await loadExtras();
+      await refreshHunter();
+    } catch (err) {
+      pushToast({ tone: 'warn', title: 'Claim Failed', message: err.message });
+      if (err.code === 'RANK_ALREADY_CLAIMED') await loadExtras();
+    } finally {
+      setClaiming(false);
+    }
+  };
+
+  const equipBadge = async (code) => {
+    try {
+      await api.post(`/ranks/${code}/equip`);
+      notifyProfileIconChanged(code);
+      await loadExtras();
+      pushToast({ tone: 'blue', title: 'Profile Badge Equipped', message: 'Your Soul Reaper form badge is now active.' });
+    } catch (err) {
+      pushToast({ tone: 'warn', title: 'Could Not Equip Badge', message: err.message });
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -87,20 +157,18 @@ export function ProfilePage() {
         <SpotlightCard variant="glow" beam>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-              {assetUrls?.hunter_avatar ? (
+              {activeBadgeAssets.icon ? (
                 <img
-                  src={assetUrls.hunter_avatar}
-                  alt={hunter?.hunter_name || 'Soul Reaper'}
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: '999px',
-                    objectFit: 'cover',
-                    border: '2px solid var(--pm-yellow)',
-                  }}
+                  src={activeBadgeAssets.icon}
+                  alt={`${activeBadgeRank?.name || 'Soul Reaper'} profile badge`}
+                  style={{ width: 64, height: 64, borderRadius: '999px', objectFit: 'cover', border: '2px solid var(--pm-yellow)' }}
                 />
               ) : (
-                <RankEmblem code={hunter?.rank_code || 'E'} color={hunter?.rank_color || '#e10600'} size={64} />
+                <img
+                  src={DEFAULT_PROFILE_ICON}
+                  alt="Soul Society default profile icon"
+                  style={{ width: 64, height: 64, borderRadius: '999px', objectFit: 'cover', border: '2px solid var(--pm-yellow)' }}
+                />
               )}
               <div>
                 <div className="system-eyebrow">
@@ -238,26 +306,41 @@ export function ProfilePage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Shield size={18} color="var(--holo-blue)" />
           <h2 className="system-title" style={{ margin: 0, fontSize: '1.1rem' }}>
-            Zanpakuto Release Progression
+            Soul Reaper Forms by Saga
           </h2>
         </div>
-        <div className="grid-4">
+        <div className="grid-4 progression-rank-grid">
           {ranksData.ranks.map((r) => {
             const current = hunter?.rank_code === r.code;
+            const rewardAssets = progressionRewardAssets(r.code);
             return (
               <div
                 key={r.id}
+                className="progression-rank-card"
                 style={{
-                  padding: '12px',
+                  padding: '16px',
                   borderRadius: '10px',
                   background: current ? 'rgba(225,6,0,0.08)' : 'rgba(255,255,255,0.88)',
                   border: `1px solid ${current ? r.color_hex : 'var(--border-subtle)'}`,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                  <RankEmblem code={r.masked ? '?' : r.code} color={r.color_hex} size={34} />
-                  <div>
+                <div className="progression-rank-heading" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
+                  {!r.masked && rewardAssets.icon && (
+                    <img
+                      className="progression-rank-icon"
+                      src={rewardAssets.icon}
+                      alt={`${r.name} icon`}
+                      loading="lazy"
+                      style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-strong)', flexShrink: 0 }}
+                    />
+                  )}
+                  <div className="progression-rank-copy">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '3px' }}>
+                      <span className="sys-badge">#{String(r.tier_order).padStart(2, '0')}</span>
+                      <span className="system-eyebrow" style={{ fontSize: '0.58rem' }}>FORM</span>
+                    </div>
                     <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{r.name}</div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>SAGA</div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{r.title}</div>
                   </div>
                 </div>
@@ -266,10 +349,58 @@ export function ProfilePage() {
                     Lv.{r.min_level} • Stats {Number(r.min_total_stats)} • Mil {r.min_milestones} • Boss {r.min_bosses} • {r.min_streak}d
                   </div>
                 )}
+                {!r.masked && r.claimable && (
+                  <button
+                    type="button"
+                    className="sys-btn sys-btn--primary"
+                    style={{ marginTop: '10px', width: '100%' }}
+                    onClick={() => setSelectedReward(r)}
+                  >
+                    <ImageIcon size={14} /> Claim Form
+                  </button>
+                )}
+                {!r.masked && r.claimed && (
+                  <div className="sys-badge sys-badge--success" style={{ marginTop: '10px' }}>
+                    <Check size={12} /> CLAIMED
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
+      </HoloPanel>
+
+      {/* Claimed progression forms gallery */}
+      <HoloPanel>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+          <ImageIcon size={18} color="var(--holo-blue)" />
+          <h2 className="system-title" style={{ margin: 0, fontSize: '1.1rem' }}>Unlocked Gallery</h2>
+        </div>
+        {claimedRanks.length === 0 ? (
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.84rem' }}>Claim a form from the progression ladder to add its artwork here.</div>
+        ) : (
+          <div className="grid-4">
+            {claimedRanks.map((claim) => {
+              const rank = ranksData.ranks.find((entry) => entry.code === claim.rank_code);
+              if (!rank) return null;
+              const art = progressionRewardAssets(rank.code);
+              return (
+                <div key={claim.rank_code} style={{ overflow: 'hidden', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'rgba(255,255,255,0.88)' }}>
+                  <img src={art.image} alt={rank.name} loading="lazy" style={{ display: 'block', width: '100%', height: '170px', objectFit: 'cover' }} />
+                  <div style={{ padding: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <img src={art.icon} alt="" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' }} />
+                      <strong>{rank.name}</strong>
+                    </div>
+                    <button type="button" className="sys-btn" style={{ width: '100%', marginTop: '10px' }} disabled={claim.is_equipped} onClick={() => equipBadge(rank.code)}>
+                      {claim.is_equipped ? 'Equipped as Profile Badge' : 'Use as Profile Badge'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </HoloPanel>
 
       {/* Achievements & Auditable Stat Log */}
@@ -278,10 +409,10 @@ export function ProfilePage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <Award size={18} color="var(--gold)" />
             <h2 className="system-title" style={{ margin: 0, fontSize: '1.1rem' }}>
-              Achievements ({achievements.filter((a) => a.unlocked).length}/{achievements.length})
+              Achievement Collection ({achievements.length})
             </h2>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ maxHeight: '420px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {achievements.map((a) => (
               <div
                 key={a.id}
@@ -297,7 +428,7 @@ export function ProfilePage() {
                   <strong style={{ color: a.unlocked ? 'var(--gold)' : 'var(--text-primary)' }}>
                     {a.name}
                   </strong>
-                  <span className="sys-badge">{a.unlocked ? 'UNLOCKED' : a.rarity}</span>
+                  <span className="sys-badge">{a.claimed_at ? 'CLAIMED' : 'READY TO CLAIM'}</span>
                 </div>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '3px' }}>
                   {a.description}
@@ -381,6 +512,50 @@ export function ProfilePage() {
           </button>
         </form>
       </Modal>
+
+      <Modal
+        open={Boolean(selectedReward)}
+        onClose={closeRewardPopup}
+        title={selectedReward?.justClaimed ? 'Form Claimed' : `Claim ${selectedReward?.name || 'Form'}`}
+        eyebrow="Soul Reaper Progression Reward"
+        maxWidth={720}
+      >
+        {selectedReward && (() => {
+          const art = progressionRewardAssets(selectedReward.code);
+          const dialogue = progressionDialogue(selectedReward.code);
+          return (
+            <div>
+              <div style={{ position: 'relative', width: 'min(100%, 360px)', aspectRatio: '9 / 16', margin: '0 auto', overflow: 'hidden', borderRadius: '12px', background: '#111' }}>
+                <img src={art.image} alt={selectedReward.name} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+                <img src={art.icon} alt={`${selectedReward.name} icon`} style={{ position: 'absolute', right: 14, bottom: 14, width: 76, height: 76, borderRadius: '50%', objectFit: 'cover', border: '3px solid white', boxShadow: '0 5px 24px rgba(0,0,0,.5)' }} />
+              </div>
+              <div style={{ marginTop: '16px', padding: '14px 16px', borderRadius: '10px', border: '1px solid var(--border-strong)', background: 'rgba(225,6,0,0.06)', textAlign: 'center' }}>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  “{dialogue.romaji}”
+                </div>
+                <div style={{ marginTop: '4px', color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
+                  {dialogue.meaning}
+                </div>
+                <div style={{ marginTop: '12px', color: 'var(--text-primary)', fontSize: '0.88rem', fontWeight: 600 }}>
+                  {dialogue.motivation}
+                </div>
+              </div>
+              <p style={{ color: 'var(--text-secondary)', margin: '14px 0' }}>
+                {selectedReward.justClaimed
+                  ? `${selectedReward.name} has been added to your unlocked form gallery and equipped as your profile badge.`
+                  : `Claim ${selectedReward.name} to add its artwork to your gallery and equip its icon as your profile badge.`}
+              </p>
+              {!selectedReward.justClaimed && (
+                <button type="button" className="sys-btn sys-btn--primary" style={{ width: '100%' }} onClick={claimReward} disabled={claiming}>
+                  {claiming ? 'Claiming…' : `Claim ${selectedReward.name}`}
+                </button>
+              )}
+              {selectedReward.justClaimed && <div className="sys-badge sys-badge--success"><Check size={14} /> ADDED TO GALLERY</div>}
+            </div>
+          );
+        })()}
+      </Modal>
+      <ZanpakutoReveal item={progressionItemReveal} onClose={() => setProgressionItemReveal(null)} />
     </div>
   );
 }

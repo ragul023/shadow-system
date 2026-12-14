@@ -5,14 +5,11 @@ const { Pool } = pg;
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
+  options: '-c timezone=UTC',
   ssl: env.pgSsl ? { rejectUnauthorized: false } : false,
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000,
-});
-
-pool.on('connect', (client) => {
-  client.query("SET TIME ZONE 'UTC'").catch(() => {});
 });
 
 /**
@@ -27,7 +24,6 @@ export const query = (text, params = []) => pool.query(text, params);
 export async function withTransaction(fn) {
   const client = await pool.connect();
   try {
-    await client.query("SET TIME ZONE 'UTC'");
     await client.query('BEGIN');
     const result = await fn(client);
     await client.query('COMMIT');

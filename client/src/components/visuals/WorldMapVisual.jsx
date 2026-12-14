@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Lock } from 'lucide-react';
+import { Globe, Lock } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext.jsx';
 
 export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 400 }) {
@@ -31,6 +31,8 @@ export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 40
         overflow: 'hidden',
         background: '#0e151d',
         border: '1px solid var(--border-subtle)',
+        borderRadius: 12,
+        boxShadow: 'inset 0 0 70px rgba(0,0,0,.52), 0 12px 30px rgba(0,0,0,.22)',
       }}
     >
       <img
@@ -42,9 +44,11 @@ export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 40
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          opacity: 0.9,
+          opacity: 0.62,
+          filter: 'grayscale(.5) contrast(1.08)',
         }}
       />
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(135deg, rgba(5,8,12,.18), rgba(5,8,12,.52)), radial-gradient(ellipse at center, transparent 25%, rgba(0,0,0,.46) 100%)' }} />
 
       {/* Constellation Connection Lines */}
       <svg
@@ -61,8 +65,8 @@ export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 40
               y1="50"
               x2={n.xPct}
               y2={n.yPct}
-              stroke={n.is_unlocked ? 'rgba(225, 6, 0, 0.36)' : 'rgba(17, 17, 17, 0.14)'}
-              strokeWidth="0.35"
+              stroke={n.is_unlocked ? 'rgba(225, 6, 0, 0.72)' : 'rgba(255, 255, 255, 0.30)'}
+              strokeWidth={n.id === selectedId ? '0.7' : '0.4'}
               strokeDasharray={n.is_unlocked ? undefined : '1.2 1.2'}
             />
           ))}
@@ -82,37 +86,36 @@ export function WorldMapVisual({ regions = [], selectedId, onSelect, height = 40
               top: `${r.yPct}%`,
               transform: 'translate(-50%, -50%)',
               background: isSelected
-                ? '#e10600'
+                ? 'linear-gradient(135deg, #e10600, #720600)'
                 : r.is_unlocked
-                ? 'rgba(14, 21, 29, 0.92)'
-                : 'rgba(14, 21, 29, 0.72)',
-              color: isSelected
-                ? '#ffffff'
-                : r.is_unlocked
-                ? '#ffffff'
-                : 'rgba(255,255,255,0.48)',
+                ? 'linear-gradient(145deg, rgba(15,18,22,.96), rgba(5,7,10,.92))'
+                : 'rgba(17,20,25,.82)',
+              color: isSelected ? '#fff' : r.is_unlocked ? '#f6f2ed' : 'rgba(232,232,232,.48)',
               border: `1px solid ${
                 isSelected
                   ? '#e10600'
                   : r.is_unlocked
-                  ? 'rgba(255,255,255,0.45)'
-                  : 'rgba(255,255,255,0.16)'
+                  ? 'rgba(225,6,0,0.64)'
+                  : 'rgba(255,255,255,0.22)'
               }`,
-              borderRadius: '999px',
-              padding: r.isHq ? '7px 14px' : '5px 11px',
-              fontSize: '0.72rem',
+              borderRadius: '7px 12px 7px 12px',
+              padding: r.isHq ? '8px 15px' : '6px 11px',
+              fontSize: '0.73rem',
               fontFamily: 'var(--font-mono)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '5px',
               whiteSpace: 'nowrap',
-              transition: 'transform 0.18s ease, background-color 0.2s ease',
+              boxShadow: isSelected ? '0 0 22px rgba(225,6,0,.55)' : r.is_unlocked ? '0 4px 18px rgba(0,0,0,.45)' : 'none',
+              backdropFilter: 'blur(6px)',
+              transition: 'transform 0.18s ease, background-color 0.2s ease, box-shadow .2s ease',
               zIndex: isSelected ? 4 : r.isHq ? 3 : 2,
             }}
           >
-            {!r.is_unlocked && <Lock size={11} />}
+            {r.is_unlocked ? <Globe size={11} color={isSelected ? '#fff' : '#ff3640'} /> : <Lock size={11} />}
             <span>{r.name}</span>
+            {!r.is_unlocked && <span style={{ opacity: .72, fontSize: '.62rem' }}>R{r.required_rank_order}</span>}
           </button>
         );
       })}

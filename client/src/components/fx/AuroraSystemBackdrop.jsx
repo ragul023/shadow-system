@@ -9,7 +9,6 @@ const BACKDROP_BY_PATH = {
   '/world': 'world',
   '/dungeons': 'dungeons',
   '/inventory': 'inventory',
-  '/army': 'inventory',
 };
 
 export function AuroraSystemBackdrop() {

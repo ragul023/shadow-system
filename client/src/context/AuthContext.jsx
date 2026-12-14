@@ -5,15 +5,10 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [authConfig, setAuthConfig] = useState({
-    registrationOpen: false,
-  });
   const [loading, setLoading] = useState(true);
 
   const refreshAuth = useCallback(async () => {
     try {
-      const cfg = await api.get('/auth/config').catch(() => null);
-      if (cfg) setAuthConfig(cfg);
       const me = await api.get('/auth/me');
       setUser(me.user);
       setCsrfToken(me.csrfToken);
@@ -50,10 +45,6 @@ export function AuthProvider({ children }) {
     (payload) => authenticate('/auth/login', payload),
     [authenticate]
   );
-  const register = useCallback(
-    (payload) => authenticate('/auth/register', payload),
-    [authenticate]
-  );
 
   const logout = useCallback(async () => {
     try {
@@ -66,7 +57,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, authConfig, loading, refreshAuth, login, register, logout }}
+      value={{ user, loading, refreshAuth, login, logout }}
     >
       {children}
     </AuthContext.Provider>

@@ -13,7 +13,7 @@ export function HeadquartersVisual({
   const { assetUrls } = useHunter();
   const stage = hunter?.evolution_stage || 1;
   const mainWeapon = equipped.find((e) => e.slot_code === 'main_weapon');
-  const imgSrc = assetUrls?.hq_monarch || '/assets/Bleach/ichigo-kurosaki-3840x2160-10531.png';
+  const imgSrc = assetUrls?.hq_monarch || '/assets/Bleach/ichigo-kurosaki-3840x2160-10531.webp';
 
   const portals = [
     { label: '01 Quest Board', path: '/quests' },

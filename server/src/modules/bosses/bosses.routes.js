@@ -19,6 +19,7 @@ router.get(
               bv.defeated_at AS user_defeated_at,
               bv.verification_notes
        FROM boss_encounters b
+       JOIN dungeons d ON d.id = b.dungeon_id AND d.story_path_number IS NOT NULL
        LEFT JOIN boss_victories bv ON bv.boss_id = b.id AND bv.user_id = $1
        WHERE b.user_id IS NULL OR b.user_id = $1
        ORDER BY b.xp_reward ASC`,
@@ -39,11 +40,23 @@ router.post(
     const userId = req.auth.userId;
     const result = await withTransaction(async (client) => {
       const { rows: bRows } = await client.query(
-        'SELECT * FROM boss_encounters WHERE id = $1 AND (user_id IS NULL OR user_id = $2) FOR UPDATE',
+        `SELECT b.*, d.story_path_number
+         FROM boss_encounters b JOIN dungeons d ON d.id = b.dungeon_id
+         WHERE b.id = $1 AND (b.user_id IS NULL OR b.user_id = $2) AND d.story_path_number IS NOT NULL
+         FOR UPDATE OF b`,
         [req.params.id, userId]
       );
       const boss = bRows[0];
       if (!boss) throw new AppError(404, 'BOSS_NOT_FOUND', 'Boss encounter not found.');
+
+      const { rows: clearedInstances } = await client.query(
+        `SELECT id, region_id FROM dungeon_runs WHERE user_id = $1 AND dungeon_id = $2 AND status = 'completed'
+         ORDER BY completed_at DESC NULLS LAST LIMIT 1`,
+        [userId, boss.dungeon_id]
+      );
+      if (!clearedInstances[0]) {
+        throw new AppError(403, 'INSTANCE_NOT_CLEARED', 'Clear this boss’s linked real-life instance before claiming victory.');
+      }
 
       const { rows: existingVic } = await client.query(
         'SELECT id FROM boss_victories WHERE user_id = $1 AND boss_id = $2',
@@ -60,6 +73,7 @@ router.post(
         statDeltas: { strength: 1.5, intelligence: 1.5, discipline: 1.8, wisdom: 1.5 },
         sourceType: 'boss',
         sourceId: boss.id,
+        regionId: clearedInstances[0].region_id,
         idempotencyKey: `boss:${userId}:${boss.id}`,
         reason: `Boss Defeated: ${boss.name}`,
         incrementBossCount: true,

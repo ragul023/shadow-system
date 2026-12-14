@@ -5,6 +5,7 @@ import { Sparkles, Crown, SkipForward } from 'lucide-react';
 import { useHunter } from '../../context/HunterContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { DecryptedText, LottieSystemPulse, ShimmerButton } from '../fx/index.js';
+import { BossIcon } from '../bosses/BossIcon.jsx';
 
 export function CinematicsOverlay() {
   const { activeCinematic, setActiveCinematic, acknowledgeRankUp } = useHunter();
@@ -93,6 +94,9 @@ export function CinematicsOverlay() {
           </div>
         </div>
 
+        {isBoss && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
+          <BossIcon name={activeCinematic.bossName || 'Boss'} size={96} src={activeCinematic.bossIconSrc} />
+        </div>}
         <div className="system-eyebrow" style={{ color: accent }}>
           <DecryptedText
             text={

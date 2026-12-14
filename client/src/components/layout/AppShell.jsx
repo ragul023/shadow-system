@@ -15,19 +15,22 @@ import {
   Volume2,
   VolumeX,
   Bot,
+  Coins,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useHunter } from '../../context/HunterContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useSync } from '../../context/SyncContext.jsx';
 import { api } from '../../services/apiClient.js';
+import { DEFAULT_PROFILE_ICON, progressionIconFor } from '../../config/progressionRewards.js';
 import { ToastStack } from '../common/ToastStack.jsx';
 import { CinematicsOverlay } from '../cinematics/CinematicsOverlay.jsx';
+import { AchievementUnlockLayer } from '../achievements/AchievementUnlockLayer.jsx';
 import {
   AnimatedNumber,
   AuroraSystemBackdrop,
   ClickSparkLayer,
-  LottieSystemPulse,
   PlaymakerCursor,
 } from '../fx/index.js';
 
@@ -38,13 +41,13 @@ const NAV_ITEMS = [
   { to: '/dungeons', num: '04', label: 'Hollow Incursions' },
   { to: '/world', num: '05', label: 'Soul Realms' },
   { to: '/inventory', num: '06', label: 'Zanpakuto' },
-  { to: '/army', num: '07', label: 'Soul Reaper Roster' },
   { to: '/profile', num: '08', label: 'Soul Reaper Profile' },
-  { to: '/analytics', num: '09', label: 'Analytics' },
-  { to: '/mentor', num: '10', label: 'AI Mentor' },
-  { to: '/assets', num: '11', label: 'Design Assets' },
-  { to: '/settings', num: '12', label: 'Settings' },
-  { to: '/reminders', num: '13', label: 'Reminders & Alarms' },
+  { to: '/gallery', num: '09', label: 'Gallery' },
+  { to: '/analytics', num: '10', label: 'Analytics' },
+  { to: '/mentor', num: '11', label: 'AI Mentor' },
+  { to: '/assets', num: '12', label: 'Design Assets' },
+  { to: '/settings', num: '13', label: 'Settings' },
+  { to: '/reminders', num: '14', label: 'Reminders & Alarms' },
 ];
 
 const MOBILE_TABS = [
@@ -62,6 +65,7 @@ export function AppShell() {
   const { online, pendingCount, syncing, triggerSync } = useSync();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [profileIcon, setProfileIcon] = useState(DEFAULT_PROFILE_ICON);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -72,6 +76,28 @@ export function AppShell() {
     setMenuOpen(false);
     setNotifOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadProfileIcon = async () => {
+      try {
+        const data = await api.get('/ranks');
+        if (mounted) setProfileIcon(progressionIconFor(data.activeBadgeRankCode));
+      } catch {
+        // Keep the Soul Society icon as the offline/default avatar.
+      }
+    };
+    const onProfileIconChanged = (event) => {
+      setProfileIcon(progressionIconFor(event.detail));
+      loadProfileIcon();
+    };
+    loadProfileIcon();
+    window.addEventListener('profile-badge-updated', onProfileIconChanged);
+    return () => {
+      mounted = false;
+      window.removeEventListener('profile-badge-updated', onProfileIconChanged);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -107,7 +133,7 @@ export function AppShell() {
               whiteSpace: 'nowrap',
             }}
           >
-            <img className="system-brand-mark" src="/icon.png" alt="" />
+            <img className="system-brand-mark" src="/icon-192.webp" alt="" />
             <span>Soul Society</span>
           </NavLink>
 
@@ -121,6 +147,11 @@ export function AppShell() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="pm-gold-indicator" aria-label={`${Number(hunter?.gold || 0).toLocaleString()} Gold`} title="Current Gold">
+              <Coins size={15} aria-hidden="true" />
+              <span>{Number(hunter?.gold || 0).toLocaleString()}</span>
+              <span className="pm-gold-indicator__label">Gold</span>
+            </div>
             <button
               type="button"
               onClick={triggerSync}
@@ -263,9 +294,17 @@ export function AppShell() {
               exit={motionDisabled ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             >
+              <button type="button" className="pm-menu-close" onClick={() => setMenuOpen(false)} aria-label="Close navigation menu">
+                <X size={18} /> <span>Close</span>
+              </button>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <LottieSystemPulse size={44} />
+                  <img
+                    src={profileIcon}
+                    alt="Current Soul Reaper profile icon"
+                    onError={() => setProfileIcon(DEFAULT_PROFILE_ICON)}
+                    style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--pm-yellow)', flexShrink: 0 }}
+                  />
                   <div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', textTransform: 'uppercase', opacity: 0.72 }}>
                       Soul Reaper Training
@@ -423,6 +462,7 @@ export function AppShell() {
 
         <ToastStack />
         <CinematicsOverlay />
+        <AchievementUnlockLayer />
       </div>
     </ClickSparkLayer>
   );

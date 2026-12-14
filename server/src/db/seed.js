@@ -2,6 +2,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { pool, withTransaction } from '../config/database.js';
 import { DEFAULT_RANKS } from '../config/progression.js';
+import { BLEACH_INCURSION_PATHS, INCURSION_INSTANCE_TYPES } from '../config/bleachIncursionPaths.js';
+import { APP_ACTIVITY_ACHIEVEMENTS } from '../config/achievementCatalog.js';
 
 const EQUIPMENT_SLOTS = [
   { code: 'main_weapon', name: 'Main Weapon', sortOrder: 1 },
@@ -51,7 +53,7 @@ const INVENTORY_CATALOG = [
     setName: 'Soul Reaper Arsenal',
     statBonuses: { strength: 5, discipline: 4, agility: 3 },
     visualConfig: { color: '#B80D0D', glow: '#1A1A1A', style: 'heavy_dagger' },
-    unlockCondition: 'Achieve Shikai or craft with 600 Gold',
+    unlockCondition: 'Reach Inner Hollow Awakening or craft with 600 Gold',
     goldCost: 600,
     isCraftable: true,
   },
@@ -73,11 +75,11 @@ const INVENTORY_CATALOG = [
     name: 'True Tensa Zangetsu',
     description: 'A transcendent Zanpakuto forged through complete self-knowledge.',
     slotCode: 'main_weapon',
-    rarity: 'mythical',
+    rarity: 'mythic',
     setName: 'True Bankai',
     statBonuses: { strength: 14, agility: 12, discipline: 10 },
     visualConfig: { color: '#111111', glow: '#B80D0D', style: 'mythic_blade' },
-    unlockCondition: 'Reach Visored Captain or 4,500 Gold',
+    unlockCondition: 'Reach Dangai / Mugetsu or 4,500 Gold',
     goldCost: 4500,
     isCraftable: false,
   },
@@ -125,7 +127,7 @@ const INVENTORY_CATALOG = [
     name: 'Shunpo Bracers',
     description: 'Bracers for focused movement and deliberate practice.',
     slotCode: 'gloves',
-    rarity: 'uncommon',
+    rarity: 'rare',
     setName: 'Awakening Set',
     statBonuses: { creativity: 3, agility: 2 },
     visualConfig: { primary: '#13182B', accent: '#686868' },
@@ -168,7 +170,7 @@ const INVENTORY_CATALOG = [
     setName: 'Spiritual Pressure',
     statBonuses: { focus: 4, discipline: 4 },
     visualConfig: { color: '#E10600', intensity: 0.7 },
-    unlockCondition: 'Achieve Shikai or 500 Gold',
+    unlockCondition: 'Reach Inner Hollow Awakening or 500 Gold',
     goldCost: 500,
     isCraftable: false,
   },
@@ -177,7 +179,7 @@ const INVENTORY_CATALOG = [
     name: 'Royal Guard Robes',
     description: 'Ceremonial robes for a Soul Reaper who has mastered their inner power.',
     slotCode: 'aura',
-    rarity: 'divine',
+    rarity: 'almighty',
     setName: 'Squad Zero',
     statBonuses: { strength: 10, intelligence: 10, discipline: 10, focus: 10 },
     visualConfig: { color: '#111111', intensity: 1.0 },
@@ -239,7 +241,7 @@ const SHADOW_SOLDIERS = [
     rarity: 'mythical',
     description: 'A composed Soul Reaper whose resolve grows stronger through adversity.',
     specialAbility: 'Sode no Shirayuki: Represents precision and calm execution.',
-    unlockCondition: 'Defeat the Hueco Mundo Hollow or reach Visored Captain.',
+    unlockCondition: 'Defeat the Hueco Mundo Hollow or reach Dangai / Mugetsu.',
     visualConfig: { primary: '#0D0B1A', accent: '#111111', wings: true },
     powerRating: 480,
   },
@@ -303,10 +305,10 @@ const ACHIEVEMENTS = [
   },
   {
     code: 'rank_c_ascension',
-    name: 'Beyond Ordinary',
-    description: 'Achieve Shikai and learn your Zanpakuto\'s first release.',
+    name: 'Hollow Within',
+    description: 'Reach Inner Hollow Awakening and confront the power within.',
     rarity: 'epic',
-    titleReward: 'Shikai Adept',
+    titleReward: 'Hollow Within',
     xpReward: 500,
     currencyReward: 350,
     icon: 'Shield',
@@ -314,10 +316,10 @@ const ACHIEVEMENTS = [
   },
   {
     code: 'rank_s_apex',
-    name: 'Tenth Seat of Power',
-    description: 'Achieve Visored Captain standing.',
+    name: 'Mugetsu Unleashed',
+    description: 'Reach Dangai / Mugetsu during the Fake Karakura saga.',
     rarity: 'legendary',
-    titleReward: 'Visored Captain',
+    titleReward: 'Mugetsu Adept',
     xpReward: 2000,
     currencyReward: 1500,
     icon: 'Crown',
@@ -336,122 +338,52 @@ const ACHIEVEMENTS = [
   },
 ];
 
-const TEMPLATE_DUNGEONS = [
-  {
-    code: 'consistency_gate_30',
-    name: '30-Day Hollow Purification Trial',
-    description: 'Build unbreakable daily habits through thirty days of Soul Reaper training.',
-    theme: 'ancient_ruins',
-    difficulty: 'normal',
-    requiredRankOrder: 1,
-    durationDays: 30,
-    xpReward: 800,
-    currencyReward: 400,
-    stages: [
-      { title: 'Week 1: Establish the Baseline', criteria: 'Complete 7 days of core daily quests without skipping two days in a row.', targetCount: 7 },
-      { title: 'Week 2: Resist the Drift', criteria: 'Log 14 total consistency days and complete 3 focus sessions.', targetCount: 7 },
-      { title: 'Weeks 3–4: Soul Reaper Resolve', criteria: 'Finish 30 cumulative disciplined days and purify the trial Hollow.', targetCount: 16 },
-    ],
-    boss: {
-      code: 'boss_gate_sentinel',
-      name: 'Grand Fisher',
-      title: 'Hollow of the Lost',
-      description: 'Test of sustained daily execution over 30 days.',
-      difficulty: 'hard',
-      criteria: 'Complete all 3 stages of the 30-Day Hollow Purification Trial.',
-      xpReward: 1000,
-      currencyReward: 500,
-      rewardItemCode: 'kasaka_venom_fang',
-      rewardSoldierCode: 'iron',
-    },
-  },
-  {
-    code: 'programming_citadel_90',
-    name: '90-Day Gotei 13 Mastery Arc',
-    description: 'Master fundamentals, data structures, and ship a production-grade portfolio project.',
-    theme: 'dark_castle',
-    difficulty: 'epic',
-    requiredRankOrder: 2,
-    durationDays: 90,
-    xpReward: 2000,
-    currencyReward: 1000,
-    stages: [
-      { title: 'Stage 1: Core Architecture & Algorithms', criteria: 'Solve 30 deliberate technical problems with written notes.', targetCount: 30 },
-      { title: 'Stage 2: Systems & Backend Craft', criteria: 'Ship 2 full-stack modules with automated tests.', targetCount: 2 },
-      { title: 'Stage 3: Citadel Capstone', criteria: 'Deploy and document a complete real-world application.', targetCount: 1 },
-    ],
-    boss: {
-      code: 'boss_igris_citadel',
-      name: 'Sosuke Aizen',
-      title: 'Traitor of Soul Society',
-      description: 'Represents completing a demanding engineering milestone or realistic mock interview.',
-      difficulty: 'epic',
-      criteria: 'Pass a realistic technical interview challenge or ship your flagship capstone.',
-      xpReward: 1800,
-      currencyReward: 900,
-      rewardItemCode: 'red_knight_helm',
-      rewardSoldierCode: 'igris',
-    },
-  },
-  {
-    code: 'frozen_vitality_cavern',
-    name: 'White Hollow Endurance Trial',
-    description: 'Build physical resilience, strength training consistency, and restorative sleep.',
-    theme: 'frozen_dungeon',
-    difficulty: 'hard',
-    requiredRankOrder: 1,
-    durationDays: 45,
-    xpReward: 1100,
-    currencyReward: 550,
-    stages: [
-      { title: 'Stage 1: Cold Awakening', criteria: 'Complete 12 structured workouts.', targetCount: 12 },
-      { title: 'Stage 2: Recovery Discipline', criteria: 'Log 20 nights of 7+ hour recovery sleep.', targetCount: 20 },
-      { title: 'Stage 3: Peak Conditioning Trial', criteria: 'Hit your personal fitness benchmark.', targetCount: 1 },
-    ],
-    boss: {
-      code: 'boss_alpha_ice_bear',
-      name: 'White',
-      title: 'Hollow of the First Blade',
-      description: 'Overcome physical inertia and hit your conditioning goal.',
-      difficulty: 'hard',
-      criteria: 'Achieve your configured physical endurance or strength target.',
-      xpReward: 1200,
-      currencyReward: 600,
-      rewardItemCode: 'vanguard_chestplate',
-      rewardSoldierCode: 'tank',
-    },
-  },
-  {
-    code: 'shadow_forest_creativity',
-    name: 'Seireitei Creative District',
-    description: 'Transform creative sparks into finished artifacts, writing, design, or art.',
-    theme: 'shadow_forest',
-    difficulty: 'hard',
-    requiredRankOrder: 2,
-    durationDays: 60,
-    xpReward: 1400,
-    currencyReward: 700,
-    stages: [
-      { title: 'Stage 1: Daily Sketches & Drafts', criteria: 'Produce 15 raw creative drafts without self-censorship.', targetCount: 15 },
-      { title: 'Stage 2: Refinement & Craft', criteria: 'Polish 3 works to publishable quality.', targetCount: 3 },
-    ],
-    boss: {
-      code: 'boss_archmage_kargalgan',
-      name: 'Zommari Rureaux',
-      title: 'Espada of Spiritual Mastery',
-      description: 'Master deep knowledge synthesis and ship a creative magnum opus.',
-      difficulty: 'legendary',
-      criteria: 'Publish or present a complete creative or intellectual body of work.',
-      xpReward: 2200,
-      currencyReward: 1100,
-      rewardItemCode: 'demon_king_daggers',
-      rewardSoldierCode: 'tusk',
-    },
-  },
+const REWARD_PROFILES = [
+  { difficulty: 'normal', durationDays: 30, xpReward: 800, currencyReward: 400, bossXp: 1000, bossGold: 500, item: 'kasaka_venom_fang', soldier: 'iron' },
+  { difficulty: 'epic', durationDays: 90, xpReward: 2000, currencyReward: 1000, bossXp: 1800, bossGold: 900, item: 'red_knight_helm', soldier: 'igris' },
+  { difficulty: 'hard', durationDays: 45, xpReward: 1100, currencyReward: 550, bossXp: 1200, bossGold: 600, item: 'vanguard_chestplate', soldier: 'tank' },
+  { difficulty: 'legendary', durationDays: 60, xpReward: 1400, currencyReward: 700, bossXp: 2200, bossGold: 1100, item: 'demon_king_daggers', soldier: 'tusk' },
 ];
+const PATH_THEMES = ['frozen_dungeon', 'ancient_ruins', 'dark_castle', 'shadow_forest', 'underground_chamber', 'mystical_dimension'];
+const TEMPLATE_DUNGEONS = BLEACH_INCURSION_PATHS.flatMap((storyPath) => INCURSION_INSTANCE_TYPES.map((instance, instanceIndex) => {
+  const reward = REWARD_PROFILES[instanceIndex];
+  const code = `bleach_path_${String(storyPath.number).padStart(2, '0')}_instance_${instanceIndex + 1}`;
+  return {
+    code,
+    name: `${storyPath.title.split(/\u2014/)[0].trim()}: ${instance.title}`,
+    description: `${storyPath.description} ${instance.objective}`,
+    theme: PATH_THEMES[(storyPath.number - 1) % PATH_THEMES.length],
+    difficulty: reward.difficulty,
+    requiredRankOrder: Math.min(4, Math.ceil(storyPath.number / 5)),
+    durationDays: reward.durationDays,
+    xpReward: reward.xpReward,
+    currencyReward: reward.currencyReward,
+    storyPath,
+    instanceOrder: instanceIndex + 1,
+    stages: [
+      { title: 'Prepare', criteria: 'Choose one small, specific real-life action that starts this operation.', targetCount: 1 },
+      { title: 'Make Progress', criteria: 'Complete a focused work, learning, health, or personal-responsibility session.', targetCount: 1 },
+      { title: 'Finish the Objective', criteria: 'Complete the real-life task you set for this operation and record the result.', targetCount: 1 },
+    ],
+    boss: {
+      code: `${code}_boss`,
+      name: storyPath.bosses[instanceIndex],
+      title: `${instance.title} Adversary`,
+      description: `The final real-life milestone guarding ${storyPath.title}.`,
+      difficulty: reward.difficulty,
+      criteria: 'Complete the instance objectives and describe the real-life milestone you accomplished.',
+      xpReward: reward.bossXp,
+      currencyReward: reward.bossGold,
+      rewardItemCode: reward.item,
+      rewardSoldierCode: reward.soldier,
+    },
+  };
+}));
 
 export async function runSeeds() {
   await withTransaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('shadow-system-catalog-seed'))");
+    console.log('[SEED] Upserting ranks and avatar evolutions...');
     for (const rank of DEFAULT_RANKS) {
       await client.query(
         `INSERT INTO hunter_ranks (
@@ -471,7 +403,8 @@ export async function runSeeds() {
            min_streak = EXCLUDED.min_streak,
            color_hex = EXCLUDED.color_hex,
            aura_effect = EXCLUDED.aura_effect,
-           evolution_stage = EXCLUDED.evolution_stage`,
+           evolution_stage = EXCLUDED.evolution_stage,
+           unlock_description = EXCLUDED.unlock_description`,
         [
           rank.code,
           rank.name,
@@ -514,6 +447,37 @@ export async function runSeeds() {
       );
     }
 
+    // Keep earned progression titles selectable as active titles for existing
+    // profiles after a progression title catalog update. Other earned titles stay.
+    const legacyProgressionTitles = [
+      'Agent of the Shinigami', 'Soul Society', 'Arrancar',
+      'Fake Karakura', 'Lost Agent', 'TYBW',
+    ];
+    await client.query(
+      `UPDATE hunter_profiles hp
+       SET unlocked_titles = COALESCE((
+             SELECT jsonb_agg(DISTINCT title_value)
+             FROM (
+               SELECT old_title.value AS title_value
+               FROM jsonb_array_elements_text(hp.unlocked_titles) AS old_title(value)
+               WHERE old_title.value <> ALL($1::text[])
+               UNION ALL
+               SELECT hr.title
+               FROM hunter_ranks hr
+               JOIN hunter_ranks current_rank ON current_rank.id = hp.current_rank_id
+               WHERE hr.tier_order <= current_rank.tier_order
+             ) titles
+           ), '[]'::jsonb),
+           active_title = CASE
+             WHEN hp.active_title = ANY($1::text[]) THEN current_rank.title
+             ELSE hp.active_title
+           END
+       FROM hunter_ranks current_rank
+       WHERE current_rank.id = hp.current_rank_id`,
+      [legacyProgressionTitles]
+    );
+
+    console.log('[SEED] Upserting equipment slots and starter catalog...');
     for (const slot of EQUIPMENT_SLOTS) {
       await client.query(
         `INSERT INTO equipment_slots (code, name, sort_order)
@@ -554,6 +518,7 @@ export async function runSeeds() {
       );
     }
 
+    console.log('[SEED] Upserting shadow soldiers...');
     for (const soldier of SHADOW_SOLDIERS) {
       await client.query(
         `INSERT INTO shadow_soldiers (
@@ -583,131 +548,153 @@ export async function runSeeds() {
       );
     }
 
-    for (const ach of ACHIEVEMENTS) {
-      await client.query(
-        `INSERT INTO achievements (
-           code, name, description, rarity, title_reward, xp_reward, currency_reward, icon, criteria
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-         ON CONFLICT (code) DO UPDATE SET
-           name = EXCLUDED.name,
-           description = EXCLUDED.description,
-           title_reward = EXCLUDED.title_reward,
-           criteria = EXCLUDED.criteria`,
-        [
-          ach.code,
-          ach.name,
-          ach.description,
-          ach.rarity,
-          ach.titleReward,
-          ach.xpReward,
-          ach.currencyReward,
-          ach.icon,
-          JSON.stringify(ach.criteria),
-        ]
-      );
-    }
+    console.log('[SEED] Upserting achievements...');
+    const achievementSeeds = [...ACHIEVEMENTS, ...APP_ACTIVITY_ACHIEVEMENTS].map((ach) => ({
+      code: ach.code,
+      name: ach.name,
+      description: ach.description,
+      rarity: ach.rarity,
+      title_reward: ach.titleReward,
+      xp_reward: ach.xpReward,
+      currency_reward: ach.currencyReward,
+      icon: ach.icon,
+      criteria: ach.criteria,
+    }));
+    await client.query(
+      `INSERT INTO achievements (
+         code,name,description,rarity,title_reward,xp_reward,currency_reward,icon,criteria
+       )
+       SELECT code,name,description,rarity,title_reward,xp_reward,currency_reward,icon,criteria
+       FROM jsonb_to_recordset($1::jsonb) AS ach(
+         code TEXT,name TEXT,description TEXT,rarity TEXT,title_reward TEXT,
+         xp_reward INTEGER,currency_reward INTEGER,icon TEXT,criteria JSONB
+       )
+       ON CONFLICT (code) DO UPDATE SET
+         name=EXCLUDED.name,description=EXCLUDED.description,rarity=EXCLUDED.rarity,
+         icon=EXCLUDED.icon,title_reward=EXCLUDED.title_reward,xp_reward=EXCLUDED.xp_reward,
+         currency_reward=EXCLUDED.currency_reward,criteria=EXCLUDED.criteria`,
+      [JSON.stringify(achievementSeeds)]
+    );
 
-    for (const d of TEMPLATE_DUNGEONS) {
-      const { rows: existingDungeons } = await client.query(
-        `SELECT id FROM dungeons WHERE user_id IS NULL AND code = $1`,
-        [d.code]
-      );
-      let dungeonId = existingDungeons[0]?.id;
-      if (!dungeonId) {
-        const { rows: inserted } = await client.query(
-          `INSERT INTO dungeons (
-             user_id, code, name, description, environment_theme,
-             difficulty, required_rank_order, duration_days, xp_reward, currency_reward, is_template
-           ) VALUES (NULL,$1,$2,$3,$4,$5,$6,$7,$8,$9,TRUE)
-           RETURNING id`,
-          [
-            d.code,
-            d.name,
-            d.description,
-            d.theme,
-            d.difficulty,
-            d.requiredRankOrder,
-            d.durationDays,
-            d.xpReward,
-            d.currencyReward,
-          ]
-        );
-        dungeonId = inserted[0].id;
-      } else {
-        await client.query(
-          `UPDATE dungeons SET
-             name = $2, description = $3, environment_theme = $4,
-             difficulty = $5, required_rank_order = $6, duration_days = $7,
-             xp_reward = $8, currency_reward = $9
-           WHERE id = $1`,
-          [dungeonId, d.name, d.description, d.theme, d.difficulty, d.requiredRankOrder, d.durationDays, d.xpReward, d.currencyReward]
-        );
-      }
+    console.log(`[SEED] Upserting ${TEMPLATE_DUNGEONS.length} dungeon templates in batches...`);
+    const dungeonSeeds = TEMPLATE_DUNGEONS.map((d) => ({
+      code: d.code,
+      name: d.name,
+      description: d.description,
+      environment_theme: d.theme,
+      difficulty: d.difficulty,
+      required_rank_order: d.requiredRankOrder,
+      duration_days: d.durationDays,
+      xp_reward: d.xpReward,
+      currency_reward: d.currencyReward,
+      story_path_number: d.storyPath.number,
+      story_path_title: d.storyPath.title,
+      story_path_image: d.storyPath.image,
+      instance_order: d.instanceOrder,
+    }));
+    const dungeonJson = JSON.stringify(dungeonSeeds);
+    const dungeonSeedShape = `jsonb_to_recordset($1::jsonb) AS s(
+      code text, name text, description text, environment_theme text, difficulty text,
+      required_rank_order integer, duration_days integer, xp_reward integer, currency_reward integer,
+      story_path_number integer, story_path_title text, story_path_image text, instance_order integer
+    )`;
+    await client.query(
+      `WITH seeds AS (SELECT * FROM ${dungeonSeedShape})
+       UPDATE dungeons d SET
+         name=s.name, description=s.description, environment_theme=s.environment_theme,
+         difficulty=s.difficulty, required_rank_order=s.required_rank_order,
+         duration_days=s.duration_days, xp_reward=s.xp_reward, currency_reward=s.currency_reward,
+         story_path_number=s.story_path_number, story_path_title=s.story_path_title,
+         story_path_image=s.story_path_image, instance_order=s.instance_order, is_template=TRUE
+       FROM seeds s WHERE d.user_id IS NULL AND d.code=s.code`,
+      [dungeonJson]
+    );
+    await client.query(
+      `WITH seeds AS (SELECT * FROM ${dungeonSeedShape})
+       INSERT INTO dungeons (
+         user_id, code, name, description, environment_theme, difficulty,
+         required_rank_order, duration_days, xp_reward, currency_reward,
+         story_path_number, story_path_title, story_path_image, instance_order, is_template
+       )
+       SELECT NULL,s.code,s.name,s.description,s.environment_theme,s.difficulty,
+         s.required_rank_order,s.duration_days,s.xp_reward,s.currency_reward,
+         s.story_path_number,s.story_path_title,s.story_path_image,s.instance_order,TRUE
+       FROM seeds s
+       WHERE NOT EXISTS (SELECT 1 FROM dungeons d WHERE d.user_id IS NULL AND d.code=s.code)`,
+      [dungeonJson]
+    );
 
-      for (let idx = 0; idx < d.stages.length; idx++) {
-        const s = d.stages[idx];
-        await client.query(
-          `INSERT INTO dungeon_stages (dungeon_id, stage_number, title, completion_criteria, target_count)
-           VALUES ($1,$2,$3,$4,$5)
-           ON CONFLICT (dungeon_id, stage_number) DO UPDATE SET
-             title = EXCLUDED.title,
-             completion_criteria = EXCLUDED.completion_criteria,
-             target_count = EXCLUDED.target_count`,
-          [dungeonId, idx + 1, s.title, s.criteria, s.targetCount]
-        );
-      }
+    const stageSeeds = TEMPLATE_DUNGEONS.flatMap((d) => d.stages.map((stage, index) => ({
+      dungeon_code: d.code,
+      stage_number: index + 1,
+      title: stage.title,
+      completion_criteria: stage.criteria,
+      target_count: stage.targetCount,
+    })));
+    await client.query(
+      `WITH seeds AS (
+         SELECT * FROM jsonb_to_recordset($1::jsonb) AS s(
+           dungeon_code text, stage_number integer, title text, completion_criteria text, target_count integer
+         )
+       ), dungeon_refs AS (
+         SELECT DISTINCT ON (code) id, code FROM dungeons WHERE user_id IS NULL ORDER BY code, created_at, id
+       )
+       INSERT INTO dungeon_stages (dungeon_id, stage_number, title, completion_criteria, target_count)
+       SELECT d.id,s.stage_number,s.title,s.completion_criteria,s.target_count
+       FROM seeds s JOIN dungeon_refs d ON d.code=s.dungeon_code
+       ON CONFLICT (dungeon_id, stage_number) DO UPDATE SET
+         title=EXCLUDED.title, completion_criteria=EXCLUDED.completion_criteria, target_count=EXCLUDED.target_count`,
+      [JSON.stringify(stageSeeds)]
+    );
 
-      const { rows: existingBoss } = await client.query(
-        `SELECT id FROM boss_encounters WHERE user_id IS NULL AND code = $1`,
-        [d.boss.code]
-      );
-      if (!existingBoss.length) {
-        await client.query(
-          `INSERT INTO boss_encounters (
-             user_id, dungeon_id, code, name, title, description,
-             environment_theme, difficulty, max_hp, current_hp, real_world_criteria,
-             xp_reward, currency_reward, reward_item_code, reward_soldier_code, status
-           ) VALUES (NULL,$1,$2,$3,$4,$5,$6,$7,100,100,$8,$9,$10,$11,$12,'active')`,
-          [
-            dungeonId,
-            d.boss.code,
-            d.boss.name,
-            d.boss.title,
-            d.boss.description,
-            d.theme,
-            d.boss.difficulty,
-            d.boss.criteria,
-            d.boss.xpReward,
-            d.boss.currencyReward,
-            d.boss.rewardItemCode,
-            d.boss.rewardSoldierCode,
-          ]
-        );
-      } else {
-        await client.query(
-          `UPDATE boss_encounters SET
-             dungeon_id = $2, name = $3, title = $4, description = $5,
-             environment_theme = $6, difficulty = $7, real_world_criteria = $8,
-             xp_reward = $9, currency_reward = $10,
-             reward_item_code = $11, reward_soldier_code = $12
-           WHERE id = $1`,
-          [
-            existingBoss[0].id,
-            dungeonId,
-            d.boss.name,
-            d.boss.title,
-            d.boss.description,
-            d.theme,
-            d.boss.difficulty,
-            d.boss.criteria,
-            d.boss.xpReward,
-            d.boss.currencyReward,
-            d.boss.rewardItemCode,
-            d.boss.rewardSoldierCode,
-          ]
-        );
-      }
-    }
+    const bossSeeds = TEMPLATE_DUNGEONS.map((d) => ({
+      dungeon_code: d.code,
+      code: d.boss.code,
+      name: d.boss.name,
+      title: d.boss.title,
+      description: d.boss.description,
+      environment_theme: d.theme,
+      difficulty: d.boss.difficulty,
+      real_world_criteria: d.boss.criteria,
+      xp_reward: d.boss.xpReward,
+      currency_reward: d.boss.currencyReward,
+      reward_item_code: d.boss.rewardItemCode,
+      reward_soldier_code: d.boss.rewardSoldierCode,
+    }));
+    const bossSeedShape = `jsonb_to_recordset($1::jsonb) AS s(
+      dungeon_code text, code text, name text, title text, description text,
+      environment_theme text, difficulty text, real_world_criteria text,
+      xp_reward integer, currency_reward integer, reward_item_code text, reward_soldier_code text
+    )`;
+    await client.query(
+      `WITH seeds AS (SELECT * FROM ${bossSeedShape}), dungeon_refs AS (
+         SELECT DISTINCT ON (code) id, code FROM dungeons WHERE user_id IS NULL ORDER BY code, created_at, id
+       )
+       UPDATE boss_encounters b SET
+         dungeon_id=d.id, name=s.name, title=s.title, description=s.description,
+         environment_theme=s.environment_theme, difficulty=s.difficulty,
+         real_world_criteria=s.real_world_criteria, xp_reward=s.xp_reward,
+         currency_reward=s.currency_reward, reward_item_code=s.reward_item_code,
+         reward_soldier_code=s.reward_soldier_code
+       FROM seeds s JOIN dungeon_refs d ON d.code=s.dungeon_code
+       WHERE b.user_id IS NULL AND b.code=s.code`,
+      [JSON.stringify(bossSeeds)]
+    );
+    await client.query(
+      `WITH seeds AS (SELECT * FROM ${bossSeedShape}), dungeon_refs AS (
+         SELECT DISTINCT ON (code) id, code FROM dungeons WHERE user_id IS NULL ORDER BY code, created_at, id
+       )
+       INSERT INTO boss_encounters (
+         user_id,dungeon_id,code,name,title,description,environment_theme,difficulty,
+         max_hp,current_hp,real_world_criteria,xp_reward,currency_reward,reward_item_code,reward_soldier_code,status
+       )
+       SELECT NULL,d.id,s.code,s.name,s.title,s.description,s.environment_theme,s.difficulty,
+         100,100,s.real_world_criteria,s.xp_reward,s.currency_reward,s.reward_item_code,s.reward_soldier_code,'active'
+       FROM seeds s JOIN dungeon_refs d ON d.code=s.dungeon_code
+       WHERE NOT EXISTS (SELECT 1 FROM boss_encounters b WHERE b.user_id IS NULL AND b.code=s.code)`,
+      [JSON.stringify(bossSeeds)]
+    );
+    console.log(`[SEED] Dungeon catalog ready (${stageSeeds.length} stages, ${bossSeeds.length} bosses).`);
   });
 }
 

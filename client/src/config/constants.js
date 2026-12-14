@@ -22,21 +22,22 @@ export const DIFFICULTIES = [
 export const RARITY_COLORS = {
   common: '#929292',
   uncommon: '#686868',
-  rare: '#111111',
+  rare: '#65B8FF',
+  mythic: '#A684FF',
   epic: '#B80D0D',
   legendary: '#E10600',
+  marvelous: '#FF7C48',
+  'mystic-marvelous': '#FF54CB',
+  'god-like': '#F2F6FF',
+  almighty: '#FFF1A8',
+  'life-top': '#FFFFFF',
   mythical: '#8F0804',
   divine: '#1A1A1A',
 };
 
 export const SLOT_LABELS = {
-  main_weapon: 'Main Weapon',
-  secondary_weapon: 'Off-Hand',
-  helmet: 'Helmet',
-  chest_armor: 'Chest Armor',
-  gloves: 'Gloves',
-  boots: 'Boots',
-  accessories: 'Accessory',
-  aura: 'Aura',
-  outfit: 'Outfit',
+  zanpakuto: 'Zanpakuto',
+  spiritual_pressure: 'Spiritual Pressure',
+  hado: 'Hado',
+  combat_skill: 'Combat Skill',
 };

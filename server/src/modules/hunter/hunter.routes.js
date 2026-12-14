@@ -44,12 +44,13 @@ router.get(
       [userId]
     );
     const { rows: equipped } = await query(
-      `SELECT ei.slot_code, ui.id AS user_inventory_id, ui.upgrade_level,
+      `SELECT ei.slot_code, ui.id AS user_inventory_id,
               ii.code, ii.name, ii.rarity, ii.stat_bonuses, ii.visual_config
        FROM equipped_items ei
        JOIN user_inventory ui ON ui.id = ei.user_inventory_id
        JOIN inventory_items ii ON ii.id = ui.item_id
-       WHERE ei.user_id = $1`,
+       WHERE ei.user_id = $1
+         AND ei.slot_code IN ('zanpakuto','spiritual_pressure','hado','combat_skill')`,
       [userId]
     );
 

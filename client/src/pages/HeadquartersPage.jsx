@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, Flame, Flag, Trophy } from 'lucide-react';
 import { soundEngine } from '../audio/soundEngine.js';
 import { STAT_META } from '../config/constants.js';
 import { GlowProgressBar } from '../components/common/GlowProgressBar.jsx';
 import { RankEmblem } from '../components/hunter/RankEmblem.jsx';
 import { StatRadarChart } from '../components/hunter/StatRadarChart.jsx';
-import { HeadquartersVisual } from '../components/visuals/HeadquartersVisual.jsx';
 import {
   AnimatedNumber,
   DecryptedText,
@@ -21,16 +20,17 @@ import { useHunter } from '../context/HunterContext.jsx';
 import { useSync } from '../context/SyncContext.jsx';
 import { enqueueOfflineMutation, loadLocalCache, saveLocalCache } from '../db/indexedDb.js';
 import { api } from '../services/apiClient.js';
+import { DEFAULT_PROFILE_ICON, progressionIconFor, progressionRewardAssets } from '../config/progressionRewards.js';
 
 export function HeadquartersPage() {
   const { hunterData, refreshHunter, handleRewardFeedback, pushToast } = useHunter();
   const { refreshQueueCount } = useSync();
-  const navigate = useNavigate();
 
   const [board, setBoard] = useState(null);
   const [campaigns, setCampaigns] = useState([]);
   const [achievements, setAchievements] = useState([]);
   const [completingId, setCompletingId] = useState(null);
+  const [profileIcon, setProfileIcon] = useState(DEFAULT_PROFILE_ICON);
 
   const loadData = useCallback(async () => {
     try {
@@ -54,6 +54,23 @@ export function HeadquartersPage() {
     refreshHunter();
     loadData();
   }, [refreshHunter, loadData]);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadProfileIcon = async () => {
+      try {
+        const data = await api.get('/ranks');
+        if (mounted) setProfileIcon(progressionIconFor(data.activeBadgeRankCode));
+      } catch { /* keep the default profile image available offline */ }
+    };
+    const onProfileIconChanged = (event) => setProfileIcon(progressionIconFor(event.detail));
+    void loadProfileIcon();
+    window.addEventListener('profile-badge-updated', onProfileIconChanged);
+    return () => {
+      mounted = false;
+      window.removeEventListener('profile-badge-updated', onProfileIconChanged);
+    };
+  }, []);
 
   const completeQuest = async (quest) => {
     setCompletingId(quest.id);
@@ -87,8 +104,8 @@ export function HeadquartersPage() {
   };
 
   const hunter = hunterData?.hunter;
+  const progressionArt = progressionRewardAssets(hunter?.rank_code || 'E').image || progressionRewardAssets('E').image;
   const stats = hunterData?.stats || {};
-  const equipped = hunterData?.equipped || [];
   const todaysQuests = [
     ...(board?.mainMission || []),
     ...(board?.recoveryMissions || []),
@@ -147,28 +164,38 @@ export function HeadquartersPage() {
       {/* Asymmetric Showcase: 3D Throne Room + Status Panel */}
       <GsapScrollSection>
         <div className="pm-asymmetric-row" style={{ alignItems: 'stretch' }}>
-          <SpotlightCard viewCursor style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="system-eyebrow">01 / Command Nexus</span>
-              <span className="sys-badge">Click Portals</span>
+          <SpotlightCard className="soul-reaper-id-card" viewCursor style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="soul-reaper-id-card__art">
+              <img src={progressionArt} alt={`${hunter?.rank_name || 'Soul Reaper'} rank progression artwork`} onError={(event) => { event.currentTarget.src = progressionRewardAssets('E').image; }} />
+              <div className="soul-reaper-id-card__art-label">CURRENT FORM · {hunter?.rank_code || 'E'}</div>
             </div>
-            <HeadquartersVisual
-              hunter={hunter}
-              equipped={equipped}
-              height={370}
-              onPortalSelect={(path) => navigate(path)}
-            />
-            <div className="pm-arrow-link" style={{ justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-secondary)', fontSize: '0.84rem' }}>
-                Stage {hunter?.evolution_stage || 1} Avatar &amp; Portals
-              </span>
-              <span className="pm-arrow-line" />
+            <div className="soul-reaper-id-card__details">
+              <div className="system-eyebrow">SOUL SOCIETY · PERSONNEL RECORD</div>
+              <h2>{hunter?.hunter_name || 'Awakened Soul Reaper'}</h2>
+              <div className="soul-reaper-id-card__rank">{hunter?.rank_name || 'Unseated Soul Reaper'}</div>
+              <p>{hunter?.rank_title || 'Substitute Soul Reaper'} · Release {hunter?.evolution_stage || 1}</p>
+              <div className="soul-reaper-id-card__stats">
+                <div><span>LEVEL</span><strong>{hunter?.level || 1}</strong></div>
+                <div><span>POWER</span><strong>{Number(hunter?.overall_power || 0).toLocaleString()}</strong></div>
+                <div><span>STREAK</span><strong>{hunter?.current_streak || 0}d</strong></div>
+              </div>
+              <Link to="/profile" className="sys-btn sys-btn--ghost soul-reaper-id-card__link">Open Soul Reaper Profile <span aria-hidden="true">→</span></Link>
             </div>
           </SpotlightCard>
 
           <SpotlightCard style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <RankEmblem code={hunter?.rank_code || 'E'} size={52} />
+              <div style={{ position: 'relative', flex: '0 0 58px', width: 58, height: 58 }}>
+                <img
+                  src={profileIcon}
+                  alt="Equipped player profile icon"
+                  onError={() => setProfileIcon(DEFAULT_PROFILE_ICON)}
+                  style={{ width: 54, height: 54, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--pm-yellow)', boxShadow: '0 0 16px rgba(225,6,0,.24)' }}
+                />
+                <div style={{ position: 'absolute', right: -3, bottom: -3, borderRadius: '50%', background: 'var(--bg-primary)', lineHeight: 0 }}>
+                  <RankEmblem code={hunter?.rank_code || 'E'} size={25} />
+                </div>
+              </div>
               <div style={{ flex: 1 }}>
                 <div className="system-eyebrow">{hunter?.active_title || 'Awakened Weakest'}</div>
                 <div className="system-title" style={{ fontSize: '1.45rem', marginTop: '2px' }}>
@@ -355,10 +382,10 @@ export function HeadquartersPage() {
             </h3>
             {achievements.length === 0 ? (
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                Complete your first quest to unlock Double Awakening.
+                Complete trackable activities to reveal achievements in your Gallery.
               </div>
             ) : (
-              achievements.map((a) => (
+              achievements.slice(0, 3).map((a) => (
                 <div
                   key={a.id}
                   style={{

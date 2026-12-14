@@ -1,14 +1,23 @@
 import React from 'react';
 
 export function RankEmblem({ code = 'E', size = 44 }) {
-  const short =
-    code === 'NATIONAL'
-      ? 'NAT'
-      : code === 'SHADOW_MONARCH'
-      ? 'SM'
-      : code === 'MONARCH'
-      ? 'MON'
-      : code;
+  const stages = {
+    E: 1,
+    D: 2,
+    C: 3,
+    B: 4,
+    A: 5,
+    S: 6,
+    NATIONAL: 7,
+    SS: 8,
+    SSS: 9,
+    MONARCH: 10,
+    SHADOW_MONARCH: 11,
+    HORN_OF_SALVATION: 12,
+    HORN_TRUE_BANKAI: 13,
+  };
+  const stage = stages[code];
+  const short = stage ? String(stage).padStart(2, '0') : code;
   return (
     <div
       style={{
@@ -28,7 +37,7 @@ export function RankEmblem({ code = 'E', size = 44 }) {
         letterSpacing: '0.02em',
         flexShrink: 0,
       }}
-      title={`Rank ${code}`}
+      title={stage ? `Soul Reaper form stage ${stage}` : `Rank ${code}`}
     >
       {short}
     </div>

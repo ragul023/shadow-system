@@ -16,10 +16,10 @@ import { HeadquartersPage } from './pages/HeadquartersPage.jsx';
 import { InventoryPage } from './pages/InventoryPage.jsx';
 import { OpeningPage } from './pages/OpeningPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
+import { ProgressionGalleryPage } from './pages/ProgressionGalleryPage.jsx';
 import { QuestBoardPage } from './pages/QuestBoardPage.jsx';
 import { RemindersPage } from './pages/RemindersPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
-import { ShadowArmyPage } from './pages/ShadowArmyPage.jsx';
 import { WorldMapPage } from './pages/WorldMapPage.jsx';
 
 function ProtectedRoutes() {
@@ -59,12 +59,12 @@ function ProtectedRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<HeadquartersPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/gallery" element={<ProgressionGalleryPage />} />
         <Route path="/quests" element={<QuestBoardPage />} />
         <Route path="/campaigns" element={<CampaignsPage />} />
         <Route path="/world" element={<WorldMapPage />} />
         <Route path="/dungeons" element={<DungeonsPage />} />
         <Route path="/inventory" element={<InventoryPage />} />
-        <Route path="/army" element={<ShadowArmyPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/mentor" element={<AiMentorPage />} />
         <Route path="/assets" element={<DesignAssetsPage />} />

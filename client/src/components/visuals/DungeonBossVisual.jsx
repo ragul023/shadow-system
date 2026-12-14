@@ -22,7 +22,7 @@ export function DungeonBossVisual({
   const tint = THEME_TINTS[theme] || THEME_TINTS.ancient_ruins;
   const imgSrc = isBoss
     ? assetUrls?.boss_arena || '/assets/Bleach/yhwach-bleach-5k-3840x2160-19886.jpg'
-    : assetUrls?.dungeon_gate || '/assets/Bleach/sosuke-aizen-black-3840x2160-14622.png';
+    : assetUrls?.dungeon_gate || '/assets/Bleach/sosuke-aizen-black-3840x2160-14622.webp';
 
   return (
     <div

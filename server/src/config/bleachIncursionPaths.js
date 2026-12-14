@@ -1,0 +1,35 @@
+export const BLEACH_INCURSION_PATHS = [
+  ['Karakura Town — The Substitute Soul Reaper', 'A new protector answers the call in Karakura.', 'Gemini_Generated_Image_115vbm115vbm115v.webp', ['Grand Fisher', 'Fishbone D', 'Acidwire', 'Shrieker']],
+  ['Karakura Town — First Hollow Hunt', 'The first patrol reveals the danger of Hollows.', 'Gemini_Generated_Image_2tioob2tioob2tio.webp', ['Shrieker', 'Hexapodus', 'Numb Chandelier', 'Metastacia']],
+  ['Seireitei — The Ryoka Invasion', 'The rescue team breaches the Soul Reaper stronghold.', 'Gemini_Generated_Image_3xmxyx3xmxyx3xmx.webp', ['Jidanbo', 'Ikkaku Madarame', 'Renji Abarai', 'Kenpachi Zaraki']],
+  ['Sōkyoku Hill — Rescue Rukia', 'The execution draws allies and captains into conflict.', 'Gemini_Generated_Image_45ud9945ud9945ud.webp', ['Gin Ichimaru', 'Kaname Tōsen', 'Sajin Komamura', 'Byakuya Kuchiki']],
+  ['Soul Society — The Betrayal Revealed', 'Aizen’s deception changes the balance of the worlds.', 'Gemini_Generated_Image_50267l50267l5026.webp', ['Sōsuke Aizen', 'Gin Ichimaru', 'Kaname Tōsen', 'Wonderweiss Margela']],
+  ['Hueco Mundo — Arrancar Emergence', 'Arrancar forces begin their assault on the living world.', 'Gemini_Generated_Image_637rsp637rsp637r.webp', ['Yammy Llargo', 'Ulquiorra Cifer', 'Grimmjow Jaegerjaquez', 'Nnoitra Gilga']],
+  ['Karakura Town — The Visored Encounter', 'Ichigo confronts the Hollow within and learns control.', 'Gemini_Generated_Image_811y8u811y8u811y.webp', ['Shawlong Koufang', 'Edrad Liones', 'Tōsen’s Resurrección', 'Grimmjow Jaegerjaquez']],
+  ['Las Noches — Rescue Orihime', 'The rescue party enters the white fortress of Hueco Mundo.', 'Gemini_Generated_Image_aqpv0maqpv0maqpv.webp', ['Dordoni Alessandro Del Socaccio', 'Cirucci Sanderwicci', 'Gantenbainne Mosqueda', 'Zommari Rureaux']],
+  ['Las Noches — Battle Against the Espada', 'The strongest Soul Reapers face the Espada in the palace.', 'Gemini_Generated_Image_blqyablqyablqyab.webp', ['Nnoitra Gilga', 'Szayelaporro Granz', 'Ulquiorra Cifer', 'Coyote Starrk']],
+  ['Fake Karakura Town — The Captains’ Stand', 'The Gotei 13 defend a city built to draw Aizen out.', 'Gemini_Generated_Image_dul7gpdul7gpdul7.webp', ['Barragan Luisenbarn', 'Tier Harribel', 'Coyote Starrk', 'Wonderweiss Margela']],
+  ['Fake Karakura Town — Aizen’s Defeat', 'The battle narrows to Ichigo and Aizen.', 'Gemini_Generated_Image_dx9cnddx9cnddx9c.webp', ['Sōsuke Aizen', 'Gin Ichimaru', 'Aizen — Hōgyoku Form', 'Aizen — Final Form']],
+  ['Dangai — Final Getsuga Tenshō', 'Ichigo risks everything to end the battle.', 'Gemini_Generated_Image_eeyopweeyopweeyo.webp', ['Kūgo Ginjō', 'Shūkurō Tsukishima', 'Giriko Kutsuzawa', 'Jackie Tristan']],
+  ['Karakura Town — The Lost Substitute', 'Without his powers, Ichigo searches for a way forward.', 'Gemini_Generated_Image_enu5zyenu5zyenu5.webp', ['Shūkurō Tsukishima', 'Kūgo Ginjō', 'Yukio Hans Vorarlberna', 'Riruka Dokugamine']],
+  ['Xcution Hideout — Fullbring Training', 'Ichigo trains with Xcution to awaken a new power.', 'Gemini_Generated_Image_hfswc7hfswc7hfsw.webp', ['Giriko Kutsuzawa', 'Jackie Tristan', 'Yukio Hans Vorarlberna', 'Kūgo Ginjō']],
+  ['Karakura Town — The Power Stolen', 'A betrayal leaves Ichigo powerless once more.', 'Gemini_Generated_Image_ioo3rwioo3rwioo3.webp', ['Kūgo Ginjō', 'Shūkurō Tsukishima', 'Moe Shishigawara', 'Yukio Hans Vorarlberna']],
+  ['Soul Society — The Soul Reapers Return', 'The Gotei 13 restore Ichigo’s strength and rejoin the fight.', 'Gemini_Generated_Image_la6t1ela6t1ela6t.webp', ['Kūgo Ginjō — Bankai', 'Shūkurō Tsukishima', 'Kūgo Ginjō — Final Clash', 'Fullbring Ginjō']],
+  ['Wandenreich — The First Quincy Invasion', 'The Sternritter invade Seireitei and steal Bankai.', 'Gemini_Generated_Image_nw47m2nw47m2nw47.webp', ['Äs Nödt', 'Bambietta Basterbine', 'Bazz-B', 'Quilge Opie']],
+  ['Soul King Palace — The Royal Guard’s Training', 'Ichigo and his allies train beyond the Seireitei.', 'Gemini_Generated_Image_qioreoqioreoqior.webp', ['Lille Barro', 'Gerard Valkyrie', 'Pernida Parnkgjas', 'Askin Nakk Le Vaar']],
+  ['Wahrwelt — The Quincy King’s War', 'The final assault reaches Yhwach’s transformed realm.', 'Gemini_Generated_Image_tljss9tljss9tljs.webp', ['Jugram Haschwalth', 'Uryū Ishida', 'Yhwach', 'The Almighty Yhwach']],
+  ['Final Battle — The Thousand-Year Blood War Ends', 'The last battle determines the fate of every realm.', 'Gemini_Generated_Image_wfilgqwfilgqwfil.webp', ['Yhwach', 'The Almighty Yhwach', 'Yhwach — Final Confrontation', 'The Last Quincy Trial']],
+].map(([title, description, image, bosses], index) => ({
+  number: index + 1,
+  title,
+  description,
+  image: `/assets/path/${image}`,
+  bosses,
+}));
+
+export const INCURSION_INSTANCE_TYPES = [
+  { code: 'training', title: 'Training Operation', objective: 'Complete a focused real-life learning or practice session.' },
+  { code: 'patrol', title: 'Karakura Patrol', objective: 'Finish an important daily responsibility or habit.' },
+  { code: 'rescue', title: 'Rescue Mission', objective: 'Make progress on a meaningful task, project, or commitment.' },
+  { code: 'purification', title: 'Hollow Purification', objective: 'Complete a personal milestone and record what you accomplished.' },
+];

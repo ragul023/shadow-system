@@ -1,6 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
-import { query } from '../../config/database.js';
+import { query, withTransaction } from '../../config/database.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { verifyCsrf } from '../../middleware/csrf.js';
 import { validateBody } from '../../middleware/validate.js';
@@ -28,32 +28,38 @@ router.patch(
   '/',
   validateBody(
     z.object({
-      displayName: z.string().min(2).max(120).optional(),
-      timezone: z.string().min(2).max(64).optional(),
+      displayName: z.string().min(2).max(80).optional(),
       dailyAvailableMinutes: z.number().int().min(15).max(960).optional(),
       onboardingCompleted: z.boolean().optional(),
     })
   ),
   asyncHandler(async (req, res) => {
-    const { displayName, timezone, dailyAvailableMinutes, onboardingCompleted } = req.body;
-    const { rows } = await query(
-      `UPDATE user_profiles SET
-         display_name = COALESCE($2, display_name),
-         timezone = COALESCE($3, timezone),
-         daily_available_minutes = COALESCE($4, daily_available_minutes),
-         onboarding_completed = COALESCE($5, onboarding_completed),
-         updated_at = NOW()
-       WHERE user_id = $1
-       RETURNING *`,
-      [
-        req.auth.userId,
-        displayName ?? null,
-        timezone ?? null,
-        dailyAvailableMinutes ?? null,
-        onboardingCompleted ?? null,
-      ]
-    );
-    return ok(res, rows[0]);
+    const { displayName, dailyAvailableMinutes, onboardingCompleted } = req.body;
+    const updatedProfile = await withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `UPDATE user_profiles SET
+           display_name = COALESCE($2, display_name),
+           daily_available_minutes = COALESCE($3, daily_available_minutes),
+           onboarding_completed = COALESCE($4, onboarding_completed),
+           updated_at = NOW()
+         WHERE user_id = $1
+         RETURNING *`,
+        [
+          req.auth.userId,
+          displayName ?? null,
+          dailyAvailableMinutes ?? null,
+          onboardingCompleted ?? null,
+        ]
+      );
+      if (displayName) {
+        await client.query(
+          'UPDATE hunter_profiles SET hunter_name = $2, updated_at = NOW() WHERE user_id = $1',
+          [req.auth.userId, displayName]
+        );
+      }
+      return rows[0];
+    });
+    return ok(res, updatedProfile);
   })
 );
 

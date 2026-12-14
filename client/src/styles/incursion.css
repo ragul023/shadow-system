@@ -1,0 +1,7 @@
+.incursion-image-picker-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; max-height:min(58vh,560px); overflow:auto; padding:2px 4px 4px 2px; }
+.incursion-image-option { display:flex; flex-direction:column; gap:6px; min-width:0; padding:6px; border:1px solid var(--border-subtle); border-radius:9px; color:var(--text-primary); background:rgba(255,255,255,.8); cursor:pointer; text-align:left; transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease; }
+.incursion-image-option:hover { transform:translateY(-2px); border-color:var(--holo-blue); }
+.incursion-image-option.is-selected { border:2px solid var(--danger); padding:5px; box-shadow:0 0 0 2px rgba(225,6,0,.12),0 5px 16px rgba(225,6,0,.16); }
+.incursion-image-option img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:5px; background:#17191e; }
+.incursion-image-option span { overflow:hidden; font-size:.72rem; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+@media(max-width:680px) { .incursion-image-picker-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:55vh; } }

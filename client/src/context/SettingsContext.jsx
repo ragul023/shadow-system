@@ -1,13 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine.js';
+import { DEFAULT_BGM_TRACK } from '../audio/bgmTracks.js';
 import { api } from '../services/apiClient.js';
 
 const DEFAULT_SETTINGS = {
   audio_enabled: true,
-  autoplay_audio: false,
+  autoplay_audio: true,
   reduced_audio: false,
   master_volume: 0.7,
   music_volume: 0.55,
+  bgm_track: DEFAULT_BGM_TRACK,
   sfx_volume: 0.8,
   cinematics_enabled: true,
   reduced_motion: false,
@@ -16,6 +18,8 @@ const DEFAULT_SETTINGS = {
   fallback_2d_mode: false,
   notifications_in_app: true,
   notifications_browser: false,
+  notifications_streak: true,
+  streak_reminder_time: '21:00',
   ai_mentor_enabled: true,
   ai_tone: 'balanced',
   privacy_lock: true,

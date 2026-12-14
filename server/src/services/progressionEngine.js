@@ -188,6 +188,7 @@ export async function grantProgressionRewards(
     statDeltas = {},
     sourceType,
     sourceId = null,
+    regionId = null,
     idempotencyKey = null,
     reason,
     metadata = {},
@@ -394,8 +395,8 @@ export async function grantProgressionRewards(
   if (xpAmount > 0) {
     await client.query(
       `INSERT INTO xp_transactions (
-         user_id, hunter_id, amount, balance_after_total, source_type, source_id, idempotency_key, reason, metadata
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+         user_id, hunter_id, amount, balance_after_total, source_type, source_id, idempotency_key, reason, metadata, region_id
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
       [
         userId,
         hunter.id,
@@ -406,6 +407,7 @@ export async function grantProgressionRewards(
         idempotencyKey,
         reason,
         JSON.stringify(metadata),
+        regionId,
       ]
     );
   }
@@ -413,8 +415,8 @@ export async function grantProgressionRewards(
   if (goldAmount !== 0) {
     await client.query(
       `INSERT INTO currency_transactions (
-         user_id, hunter_id, amount, balance_after, source_type, source_id, idempotency_key, reason
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+         user_id, hunter_id, amount, balance_after, source_type, source_id, idempotency_key, reason, region_id
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
       [
         userId,
         hunter.id,
@@ -424,6 +426,7 @@ export async function grantProgressionRewards(
         sourceId,
         idempotencyKey ? `${idempotencyKey}:gold` : null,
         reason,
+        regionId,
       ]
     );
   }

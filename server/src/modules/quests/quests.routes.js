@@ -12,6 +12,7 @@ import {
   grantProgressionRewards,
 } from '../../services/progressionEngine.js';
 import { AppError, asyncHandler, created, ok } from '../../utils/http.js';
+import { assertOwnedRealm } from '../../services/realmAccess.js';
 
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
@@ -20,6 +21,7 @@ const questCreateSchema = z.object({
   name: z.string().min(2).max(200),
   description: z.string().max(2000).optional(),
   categoryId: z.string().uuid().nullable().optional(),
+  regionId: z.string().uuid().nullable().optional(),
   campaignId: z.string().uuid().nullable().optional(),
   chapterId: z.string().uuid().nullable().optional(),
   milestoneId: z.string().uuid().nullable().optional(),
@@ -32,6 +34,7 @@ const questCreateSchema = z.object({
     .optional(),
   priority: z.number().int().min(1).max(5).optional(),
   dueDate: z.string().nullable().optional(),
+  reminderMinutes: z.number().int().min(0).max(10080).nullable().optional(),
   estimatedMinutes: z.number().int().min(1).max(600).optional(),
   statRewards: z.record(z.string(), z.number().min(0).max(1)).optional(),
   recurrence: z
@@ -46,7 +49,7 @@ const questCreateSchema = z.object({
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const { status, campaignId, categoryId, search, includeArchived } = req.query;
+    const { status, campaignId, categoryId, regionId, search, includeArchived } = req.query;
     const conditions = ['q.user_id = $1'];
     const params = [req.auth.userId];
 
@@ -65,17 +68,22 @@ router.get(
       params.push(categoryId);
       conditions.push(`q.category_id = $${params.length}`);
     }
+    if (regionId) {
+      params.push(regionId);
+      conditions.push(`q.region_id = $${params.length}`);
+    }
     if (search) {
       params.push(`%${search}%`);
       conditions.push(`(q.name ILIKE $${params.length} OR q.description ILIKE $${params.length})`);
     }
 
     const { rows } = await query(
-      `SELECT q.*, lc.name AS category_name, lc.color_hex AS category_color,
+      `SELECT q.*, lc.name AS category_name, lc.color_hex AS category_color, wr.name AS realm_name,
               c.title AS campaign_title, qr.frequency AS recurrence_frequency
        FROM quests q
        LEFT JOIN life_categories lc ON lc.id = q.category_id
        LEFT JOIN campaigns c ON c.id = q.campaign_id
+       LEFT JOIN world_regions wr ON wr.id = q.region_id
        LEFT JOIN quest_recurrences qr ON qr.quest_id = q.id
        WHERE ${conditions.join(' AND ')}
        ORDER BY q.priority ASC, q.due_date ASC NULLS LAST, q.created_at DESC`,
@@ -103,16 +111,18 @@ router.post(
     const diff = DIFFICULTY_CONFIG[data.difficulty || 'normal'] || DIFFICULTY_CONFIG.normal;
 
     const quest = await withTransaction(async (client) => {
+      const regionId = await assertOwnedRealm(client, req.auth.userId, data.regionId);
       const { rows } = await client.query(
         `INSERT INTO quests (
-           user_id, category_id, campaign_id, chapter_id, milestone_id, project_id,
+           user_id, category_id, region_id, campaign_id, chapter_id, milestone_id, project_id,
            source_type, quest_type, name, description, difficulty, priority,
-           status, due_date, estimated_minutes, xp_reward, currency_reward, stat_rewards
-         ) VALUES ($1,$2,$3,$4,$5,$6,'user',$7,$8,$9,$10,$11,'available',$12,$13,$14,$15,$16)
+           status, due_date, reminder_minutes, estimated_minutes, xp_reward, currency_reward, stat_rewards
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,'user',$8,$9,$10,$11,$12,'available',$13,$14,$15,$16,$17,$18)
          RETURNING *`,
         [
           req.auth.userId,
           data.categoryId || null,
+          regionId,
           data.campaignId || null,
           data.chapterId || null,
           data.milestoneId || null,
@@ -123,6 +133,7 @@ router.post(
           data.difficulty || 'normal',
           data.priority || 2,
           data.dueDate || null,
+          data.dueDate ? data.reminderMinutes ?? 5 : null,
           data.estimatedMinutes || 30,
           diff.xpBase,
           diff.currencyBase,
@@ -167,11 +178,13 @@ router.patch(
   ),
   asyncHandler(async (req, res) => {
     const b = req.body;
+    if (b.regionId !== undefined) await assertOwnedRealm({ query }, req.auth.userId, b.regionId);
     const { rows } = await query(
       `UPDATE quests SET
          name = COALESCE($3, name),
          description = COALESCE($4, description),
          category_id = COALESCE($5, category_id),
+         region_id = CASE WHEN $15::boolean THEN $16::uuid ELSE region_id END,
          difficulty = COALESCE($6, difficulty),
          priority = COALESCE($7, priority),
          status = COALESCE($8, status),
@@ -199,6 +212,8 @@ router.patch(
         b.progressPct ?? null,
         b.statRewards ? JSON.stringify(b.statRewards) : null,
         b.completionNotes ?? null,
+        b.regionId !== undefined,
+        b.regionId ?? null,
       ]
     );
     if (!rows[0]) throw new AppError(404, 'QUEST_NOT_FOUND', 'Quest not found.');
@@ -218,14 +233,15 @@ router.post(
 
     const { rows } = await query(
       `INSERT INTO quests (
-         user_id, category_id, campaign_id, chapter_id, milestone_id, project_id,
+         user_id, category_id, region_id, campaign_id, chapter_id, milestone_id, project_id,
          source_type, quest_type, name, description, difficulty, priority, status,
          estimated_minutes, xp_reward, currency_reward, stat_rewards
-       ) VALUES ($1,$2,$3,$4,$5,$6,'user',$7,$8,$9,$10,$11,'available',$12,$13,$14,$15)
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,'user',$8,$9,$10,$11,$12,'available',$13,$14,$15,$16)
        RETURNING *`,
       [
         req.auth.userId,
         s.category_id,
+        s.region_id,
         s.campaign_id,
         s.chapter_id,
         s.milestone_id,
@@ -330,6 +346,7 @@ router.post(
         statDeltas: calc.statDeltas,
         sourceType: 'quest',
         sourceId: quest.id,
+        regionId: quest.region_id,
         idempotencyKey: idempKey,
         reason: `Completed quest: ${quest.name}`,
         metadata: calc.explanation,

@@ -124,7 +124,7 @@ export async function bootstrapHunterAccount(client, user, displayName = 'Awaken
 
   await client.query(
     `INSERT INTO user_profiles (user_id, display_name, timezone)
-     VALUES ($1, $2, 'UTC')
+     VALUES ($1, $2, 'Asia/Kolkata')
      ON CONFLICT (user_id) DO NOTHING`,
     [user.id, displayName]
   );
@@ -249,18 +249,11 @@ export async function bootstrapHunterAccount(client, user, displayName = 'Awaken
   }
 
   // Starter Campaign & Quests so the user immediately enters a living RPG world
-  const { rows: goalRows } = await client.query(
-    `INSERT INTO goals (user_id, category_id, title, description, horizon, target_value, unit)
-     VALUES ($1,$2,'Awaken the Hunter System','Establish daily momentum across deep work, physical vitality, and deliberate growth.','monthly',100,'%')
+  const { rows: campaignRows } = await client.query(
+    `INSERT INTO campaigns (user_id, category_id, title, description, difficulty)
+     VALUES ($1,$2,'Prologue: Path of the Awakened','Turn core daily intentions into measurable real-life missions.','normal')
      RETURNING id`,
     [user.id, categoryMap.personal_dev]
-  );
-
-  const { rows: campaignRows } = await client.query(
-    `INSERT INTO campaigns (user_id, goal_id, category_id, title, description, difficulty)
-     VALUES ($1,$2,$3,'Prologue: Path of the Awakened','Turn core daily intentions into measurable RPG quests and conquer your first milestone.','normal')
-     RETURNING id`,
-    [user.id, goalRows[0].id, categoryMap.personal_dev]
   );
 
   await client.query(

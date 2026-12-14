@@ -13,7 +13,7 @@ export function InventoryVisual({
   const { settings } = useSettings();
   const { assetUrls } = useHunter();
   const stage = previewStage || hunter?.evolution_stage || 1;
-  const imgSrc = assetUrls?.hunter_loadout || '/assets/Bleach/rukia-kuchiki-3840x2160-10498.png';
+  const imgSrc = assetUrls?.hunter_loadout || '/assets/Bleach/rukia-kuchiki-3840x2160-10498.webp';
 
   const stanceAnimate = settings.reduced_motion
     ? {}
@@ -79,7 +79,6 @@ export function InventoryVisual({
             style={{ background: 'rgba(14, 21, 29, 0.88)' }}
           >
             {item.name}
-            {item.upgrade_level ? ` +${item.upgrade_level}` : ''}
           </span>
         ))}
       </div>

@@ -178,19 +178,44 @@
   padding: 11px 14px;
   border: 1px solid rgba(127, 175, 219, 0.24);
   border-radius: var(--radius-sm);
-  background: rgba(3, 8, 19, 0.86);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.98);
+  color: #151515;
   font-size: 0.9rem;
   transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+select,
+textarea {
+  color: #151515;
+  background-color: #ffffff;
 }
 
 .sys-input:focus,
 .sys-select:focus,
 .sys-textarea:focus {
   border-color: var(--holo-blue);
-  background: rgba(7, 16, 31, 0.98);
+  background: #ffffff;
   box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.12);
   outline: none;
+}
+
+.sys-input::placeholder,
+.sys-textarea::placeholder {
+  color: rgba(21, 21, 21, 0.56);
+  opacity: 1;
+}
+
+.sys-select option {
+  color: #151515;
+  background: #ffffff;
+}
+
+.sys-input:-webkit-autofill,
+.sys-input:-webkit-autofill:hover,
+.sys-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #151515;
+  box-shadow: 0 0 0 1000px #ffffff inset;
 }
 
 .sys-badge {
