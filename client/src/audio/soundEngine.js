@@ -8,6 +8,7 @@ class ShadowSoundEngine {
     this.bgmAudio = null;
     this.currentBgmTrackId = null;
     this.bgmEffectPauses = new Set();
+    this.appBackgrounded = typeof document !== 'undefined' && document.visibilityState === 'hidden';
     this.currentScene = 'silent';
     this.settings = {
       audio_enabled: true,
@@ -18,6 +19,33 @@ class ShadowSoundEngine {
       sfx_volume: 0.8,
       bgm_track: DEFAULT_BGM_TRACK,
     };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') this.pauseForAppBackground();
+        else this.resumeFromAppBackground();
+      });
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', () => this.pauseForAppBackground());
+      window.addEventListener('pageshow', () => this.resumeFromAppBackground());
+    }
+  }
+
+  pauseForAppBackground() {
+    this.appBackgrounded = true;
+    this.bgmAudio?.pause();
+    this.ctx?.suspend?.()?.catch(() => {});
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new window.Event('soul-society:audio-suspend'));
+    }
+  }
+
+  resumeFromAppBackground() {
+    this.appBackgrounded = false;
+    if (this.settings.audio_enabled && this.settings.autoplay_audio && this.bgmEffectPauses.size === 0) {
+      this.resumeBgmWhenEffectsFinish();
+    }
   }
 
   updateSettings(next) {
@@ -154,7 +182,11 @@ class ShadowSoundEngine {
   }
 
   resumeBgmWhenEffectsFinish() {
-    if (this.bgmEffectPauses.size > 0 || !this.settings.audio_enabled || !this.settings.autoplay_audio) return;
+    if (this.appBackgrounded || this.bgmEffectPauses.size > 0 || !this.settings.audio_enabled || !this.settings.autoplay_audio) return;
+    if (this.currentBgmTrackId && this.currentBgmTrackId !== this.settings.bgm_track) {
+      this.startBgm(this.settings.bgm_track);
+      return;
+    }
     if (!this.bgmAudio) {
       this.startBgm(this.currentBgmTrackId || this.settings.bgm_track);
     } else if (this.bgmAudio.paused) {
@@ -170,6 +202,7 @@ class ShadowSoundEngine {
   }
 
   startBgm(trackId = this.settings.bgm_track) {
+    if (this.appBackgrounded || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return;
     if (!this.settings.audio_enabled || !this.settings.autoplay_audio) return;
     const trackIndex = Math.max(0, BGM_TRACKS.findIndex((track) => track.id === trackId));
     if (this.bgmAudio && this.currentBgmTrackId === BGM_TRACKS[trackIndex].id) {

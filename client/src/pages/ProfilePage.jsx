@@ -64,6 +64,17 @@ export function ProfilePage() {
     releaseProgressionBgmRef.current = null;
   }, []);
 
+  useEffect(() => {
+    const pausePopupAudio = () => {
+      progressionAudioRef.current?.pause();
+      progressionAudioRef.current = null;
+      releaseProgressionBgmRef.current?.();
+      releaseProgressionBgmRef.current = null;
+    };
+    window.addEventListener('soul-society:audio-suspend', pausePopupAudio);
+    return () => window.removeEventListener('soul-society:audio-suspend', pausePopupAudio);
+  }, []);
+
   const closeRewardPopup = () => {
     progressionAudioRef.current?.pause();
     releaseProgressionBgmRef.current?.();
