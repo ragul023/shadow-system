@@ -13,7 +13,7 @@ import { STAT_META } from '../../config/constants.js';
 export function StatRadarChart({ stats = {}, height = 270 }) {
   const data = STAT_META.map((m) => ({
     stat: m.abbr,
-    fullName: m.label,
+    fullName: `${m.label} (${m.meaning})`,
     value: Number(stats[m.key] || 10),
   }));
 

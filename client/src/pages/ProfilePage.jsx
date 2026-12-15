@@ -88,7 +88,8 @@ export function ProfilePage() {
     try {
       await api.patch('/hunter', { allocateStat: { statKey, points: 1 } });
       await Promise.all([refreshHunter(), loadExtras()]);
-      const statLabel = STAT_META.find((stat) => stat.key === statKey)?.label || statKey;
+      const stat = STAT_META.find((item) => item.key === statKey);
+      const statLabel = stat ? `${stat.label} (${stat.meaning})` : statKey;
       pushToast({ tone: 'blue', title: 'Spiritual Attribute Raised', message: `+1 ${statLabel} allocated.` });
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Error', message: err.message });
@@ -247,6 +248,7 @@ export function ProfilePage() {
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', color: m.color }}>
                       {m.label} ({m.abbr})
                     </div>
+                    <small style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '.7rem' }}>({m.meaning})</small>
                     <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{m.desc}</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -259,7 +261,7 @@ export function ProfilePage() {
                         className="sys-btn"
                         style={{ padding: '4px 8px' }}
                         onClick={() => allocatePoint(m.key)}
-                        title={`Allocate +1 to ${m.label}`}
+                        title={`Allocate +1 to ${m.label} (${m.meaning})`}
                       >
                         <Plus size={14} />
                       </button>
@@ -475,7 +477,7 @@ export function ProfilePage() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <strong style={{ textTransform: 'uppercase', color: 'var(--holo-blue)' }}>
-                      {h.stat_key} {Number(h.delta) >= 0 ? `+${h.delta}` : h.delta}
+                      {(() => { const stat = STAT_META.find((item) => item.key === h.stat_key); return stat ? `${stat.label} (${stat.meaning})` : h.stat_key; })()} {Number(h.delta) >= 0 ? `+${h.delta}` : h.delta}
                     </strong>
                     <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
                       {h.previous_value} → {h.new_value}

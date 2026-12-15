@@ -1,12 +1,12 @@
 export const STAT_META = [
-  { key: 'strength', label: 'Zanjutsu', abbr: 'ZAN', color: '#E10600', desc: 'Sword technique, strength, and disciplined blade training' },
-  { key: 'intelligence', label: 'Kido', abbr: 'KID', color: '#111111', desc: 'Spellcraft, study, and tactical problem-solving' },
-  { key: 'discipline', label: 'Reiatsu Control', abbr: 'REI', color: '#B80D0D', desc: 'Spiritual pressure, composure, and self-control' },
-  { key: 'agility', label: 'Hoho', abbr: 'HOH', color: '#686868', desc: 'Footwork, Shunpo, speed, and adaptability' },
-  { key: 'vitality', label: 'Hakuda', abbr: 'HAK', color: '#8F0804', desc: 'Hand-to-hand combat, conditioning, and recovery' },
-  { key: 'wisdom', label: 'Zanpakuto Bond', abbr: 'BON', color: '#333333', desc: 'Self-knowledge, reflection, and understanding your blade' },
-  { key: 'focus', label: 'Zanshin', abbr: 'ZEN', color: '#E10600', desc: 'Awareness, presence, and unwavering concentration' },
-  { key: 'creativity', label: 'Battle Instinct', abbr: 'INS', color: '#777777', desc: 'Adaptation, inventive tactics, and new techniques' },
+  { key: 'strength', label: 'Hakuda', meaning: 'Strength', abbr: 'HAK', color: '#E10600', desc: 'Hand-to-hand technique, conditioning, and physical effort' },
+  { key: 'intelligence', label: 'Kidō', meaning: 'Intelligence', abbr: 'KID', color: '#111111', desc: 'Spellcraft, learning, and tactical problem-solving' },
+  { key: 'discipline', label: 'Shinigami Training', meaning: 'Discipline', abbr: 'TRN', color: '#B80D0D', desc: 'Consistency, self-control, and following through' },
+  { key: 'agility', label: 'Hohō', meaning: 'Agility', abbr: 'HOH', color: '#686868', desc: 'Footwork, speed, and adaptable movement' },
+  { key: 'vitality', label: 'Reiatsu', meaning: 'Vitality', abbr: 'REI', color: '#8F0804', desc: 'Spiritual reserves, stamina, and recovery' },
+  { key: 'wisdom', label: 'Zanpakutō Bond', meaning: 'Wisdom', abbr: 'BON', color: '#333333', desc: 'Understanding your blade and making sound choices' },
+  { key: 'focus', label: 'Zanjutsu', meaning: 'Focus', abbr: 'ZAN', color: '#E10600', desc: 'Sword precision, attention, and sustained concentration' },
+  { key: 'creativity', label: 'Shunpo', meaning: 'Creativity', abbr: 'SHU', color: '#777777', desc: 'Improvisation, adaptability, and finding new approaches' },
 ];
 
 export const DIFFICULTIES = [

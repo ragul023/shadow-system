@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Copy,
+  Download,
   Flame,
+  Pencil,
   Pause,
   Play,
   Plus,
@@ -20,7 +22,6 @@ import { api } from '../services/apiClient.js';
 import { istDateTimeInputToIso, toIstDateTimeInput } from '../services/istDateTime.js';
 import { HoloPanel } from '../components/common/HoloPanel.jsx';
 import { Modal } from '../components/common/Modal.jsx';
-import { RealmSelect } from '../components/realms/RealmSelect.jsx';
 import {
   DecryptedText,
   ScrollReveal,
@@ -29,6 +30,93 @@ import {
   StaggerGrid,
   StaggerItem,
 } from '../components/fx/index.js';
+
+const WEEKDAY_OPTIONS = [
+  { label: 'Mon', value: 1, full: 'Monday' }, { label: 'Tue', value: 2, full: 'Tuesday' },
+  { label: 'Wed', value: 3, full: 'Wednesday' }, { label: 'Thu', value: 4, full: 'Thursday' },
+  { label: 'Fri', value: 5, full: 'Friday' }, { label: 'Sat', value: 6, full: 'Saturday' },
+  { label: 'Sun', value: 0, full: 'Sunday' },
+];
+
+function WeekdayPicker({ value = [], onChange, label = 'Choose weekdays' }) {
+  return <div role="group" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+    {WEEKDAY_OPTIONS.map((day) => {
+      const selected = value.includes(day.value);
+      return <button key={day.value} type="button" aria-label={`${day.full}${selected ? ', selected' : ''}`} aria-pressed={selected}
+        onClick={() => onChange(selected ? value.filter((item) => item !== day.value) : [...value, day.value].sort((a, b) => a - b))}
+        className={`sys-btn ${selected ? 'sys-btn--primary' : 'sys-btn--ghost'}`}
+        style={{ minWidth: 42, padding: '5px 9px', fontSize: '.72rem' }}>{day.label}</button>;
+    })}
+  </div>;
+}
+
+function currentIstWeekday() {
+  const dateKey = istDateKey(new Date());
+  return new Date(`${dateKey}T00:00:00.000Z`).getUTCDay();
+}
+
+function weekdaySummary(days = []) {
+  const normalized = Array.isArray(days) ? days.map(Number) : [];
+  return WEEKDAY_OPTIONS.filter((day) => normalized.includes(day.value)).map((day) => day.label).join(' · ');
+}
+
+function habitReminderTimes(habit) {
+  if (Array.isArray(habit?.reminder_times) && habit.reminder_times.length) {
+    return habit.reminder_times.map((time) => String(time).slice(0, 5));
+  }
+  return habit?.reminder_time ? [String(habit.reminder_time).slice(0, 5)] : [];
+}
+
+function ReminderTimesEditor({ value = [], onChange }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+    {value.map((time, index) => <div key={`reminder-${index}`} style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
+      <input className="sys-input" type="time" value={time} aria-label={`Reminder time ${index + 1}`} onChange={(event) => onChange(value.map((current, currentIndex) => currentIndex === index ? event.target.value : current))} />
+      <button type="button" className="sys-btn sys-btn--ghost" aria-label={`Remove reminder ${index + 1}`} title="Remove reminder" onClick={() => onChange(value.filter((_, currentIndex) => currentIndex !== index))} style={{ padding: '7px 9px' }}><Trash2 size={14} /></button>
+    </div>)}
+    {value.length < 10 && <button type="button" className="sys-btn sys-btn--ghost" onClick={() => onChange([...value, ''])} style={{ alignSelf: 'flex-start', padding: '6px 9px', fontSize: '.75rem' }}><Plus size={14} /> Add reminder time</button>}
+  </div>;
+}
+
+function RealmMultiPicker({ regions = [], value = [], onChange, label = 'Assign to realms' }) {
+  const selected = new Set(value.map(String));
+  return <fieldset style={{ border: '1px solid var(--border-subtle)', borderRadius: 9, padding: '8px 10px', margin: 0 }}>
+    <legend style={{ padding: '0 5px', color: 'var(--text-secondary)', fontSize: '.76rem' }}>{label}</legend>
+    <div style={{ maxHeight: 120, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {regions.map((region) => {
+        const checked = selected.has(String(region.id));
+        return <label key={region.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 8px', borderRadius: 7, background: checked ? 'rgba(225,6,0,.09)' : 'rgba(0,0,0,.035)', fontSize: '.74rem', color: 'var(--text-primary)' }}>
+          <input type="checkbox" checked={checked} onChange={() => onChange(checked ? value.filter((id) => String(id) !== String(region.id)) : [...value, region.id])} />
+          {region.name}
+        </label>;
+      })}
+      {!regions.length && <span style={{ color: 'var(--text-secondary)', fontSize: '.74rem' }}>No realms available yet.</span>}
+    </div>
+  </fieldset>;
+}
+
+function assignedRealmIds(item) {
+  const ids = item?.realm_ids ?? item?.region_ids;
+  return Array.isArray(ids) && ids.length ? ids.map(String) : (item?.region_id ? [String(item.region_id)] : []);
+}
+
+function assignedRealmNames(item) {
+  return Array.isArray(item?.realm_names) ? item.realm_names : (item?.realm_name ? [item.realm_name] : []);
+}
+
+function istDateKey(value) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date(value));
+  const fields = Object.fromEntries(parts.map(({ type, value: part }) => [type, part]));
+  return `${fields.year}-${fields.month}-${fields.day}`;
+}
+
+function formatIstDate(value) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(value))
+    ? new Date(`${value}T12:00:00+05:30`)
+    : new Date(value);
+  return new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }).format(date);
+}
 
 export function QuestBoardPage() {
   const { refreshHunter, handleRewardFeedback, pushToast } = useHunter();
@@ -45,17 +133,23 @@ export function QuestBoardPage() {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('active_all');
+  const [realmFilter, setRealmFilter] = useState('all');
   const [groupByCampaign, setGroupByCampaign] = useState(false);
 
   const [questModalOpen, setQuestModalOpen] = useState(false);
   const [habitModalOpen, setHabitModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState({ name: '', description: '', regionIds: [], daysOfWeek: [], reminderTimes: [] });
+  const [planImportOpen, setPlanImportOpen] = useState(false);
+  const [planJson, setPlanJson] = useState('');
+  const [planImporting, setPlanImporting] = useState(false);
 
   const [form, setForm] = useState({
     name: '',
     description: '',
     categoryId: '',
-    regionId: '',
+    regionIds: [],
     campaignId: '',
     questType: 'side',
     difficulty: 'normal',
@@ -63,10 +157,12 @@ export function QuestBoardPage() {
     primaryStat: 'focus',
     secondaryStat: 'discipline',
     recurrenceFrequency: '',
+    recurrenceGap: '1',
+    recurrenceDaysOfWeek: [],
     dueAt: '',
     reminderMinutes: '5',
   });
-  const [habitForm, setHabitForm] = useState({ name: '', description: '', difficulty: 'easy', regionId: '', reminderTime: '' });
+  const [habitForm, setHabitForm] = useState({ name: '', description: '', difficulty: 'easy', regionIds: [], reminderTimes: [], restDays: '0', daysOfWeek: [] });
 
   const loadAll = useCallback(async () => {
     try {
@@ -116,19 +212,29 @@ export function QuestBoardPage() {
 
   const createQuest = async (e) => {
     e.preventDefault();
+    if (form.recurrenceFrequency === 'weekly' && form.recurrenceDaysOfWeek.length === 0) {
+      pushToast({ tone: 'warn', title: 'Choose Training Days', message: 'Select at least one weekday for this weekly quest.' });
+      return;
+    }
     const payload = {
       name: form.name,
       description: form.description,
       categoryId: form.categoryId || null,
-      regionId: form.regionId || null,
+      regionIds: form.regionIds,
       campaignId: form.campaignId || null,
       questType: form.questType,
       difficulty: form.difficulty,
-      dueDate: !form.recurrenceFrequency ? istDateTimeInputToIso(form.dueAt) : null,
-      reminderMinutes: !form.recurrenceFrequency && form.dueAt ? Number(form.reminderMinutes) : null,
+      dueDate: (!form.recurrenceFrequency || form.recurrenceFrequency === 'custom')
+        ? istDateTimeInputToIso(form.dueAt) : null,
+      reminderMinutes: (!form.recurrenceFrequency || form.recurrenceFrequency === 'custom') && form.dueAt
+        ? Number(form.reminderMinutes) : null,
       estimatedMinutes: Number(form.estimatedMinutes || 30),
       statRewards: { [form.primaryStat]: 0.6, [form.secondaryStat]: 0.4 },
-      recurrence: form.recurrenceFrequency ? { frequency: form.recurrenceFrequency, intervalCount: 1 } : null,
+      recurrence: form.recurrenceFrequency ? {
+        frequency: form.recurrenceFrequency,
+        intervalCount: form.recurrenceFrequency === 'custom' ? Number(form.recurrenceGap) : 1,
+        daysOfWeek: form.recurrenceFrequency === 'weekly' ? form.recurrenceDaysOfWeek : [],
+      } : null,
     };
 
     try {
@@ -142,7 +248,7 @@ export function QuestBoardPage() {
       await api.post('/quests', payload);
       soundEngine.playSfx('quest_accept');
       setQuestModalOpen(false);
-      setForm({ ...form, name: '', description: '', dueAt: '', reminderMinutes: '5' });
+      setForm((prev) => ({ ...prev, name: '', description: '', dueAt: '', reminderMinutes: '5', recurrenceFrequency: '', recurrenceDaysOfWeek: [] }));
       await loadAll();
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Error', message: err.message });
@@ -168,6 +274,14 @@ export function QuestBoardPage() {
         qualityRating: 4,
       });
       handleRewardFeedback(res.reward);
+      if (res.realmAllocations?.length > 1) {
+        const breakdown = res.realmAllocations.slice(0, 3).map((share) => {
+          const realmName = regions.find((realm) => realm.id === share.regionId)?.name || 'Realm';
+          return `${realmName}: ${share.xpAmount} XP / ${share.coinsAmount} coins`;
+        });
+        const more = res.realmAllocations.length > 3 ? ` + ${res.realmAllocations.length - 3} more` : '';
+        pushToast({ tone: 'blue', title: 'Reward Split Across Realms', message: `${breakdown.join(' · ')}${more}` });
+      }
       await Promise.all([refreshHunter(), loadAll()]);
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Notice', message: err.message });
@@ -221,6 +335,14 @@ export function QuestBoardPage() {
     try {
       const res = await api.post(`/habits/${habit.id}/check-in`, {});
       handleRewardFeedback(res.reward);
+      if (res.realmAllocations?.length > 1) {
+        const breakdown = res.realmAllocations.slice(0, 3).map((share) => {
+          const realmName = regions.find((realm) => realm.id === share.regionId)?.name || 'Realm';
+          return `${realmName}: ${share.xpAmount} XP / ${share.coinsAmount} coins`;
+        });
+        const more = res.realmAllocations.length > 3 ? ` + ${res.realmAllocations.length - 3} more` : '';
+        pushToast({ tone: 'blue', title: 'Reward Split Across Realms', message: `${breakdown.join(' · ')}${more}` });
+      }
       await Promise.all([refreshHunter(), loadAll()]);
     } catch (err) {
       pushToast({ tone: 'warn', title: 'Habit Notice', message: err.message });
@@ -229,28 +351,130 @@ export function QuestBoardPage() {
 
   const createHabit = async (e) => {
     e.preventDefault();
-    await api.post('/habits', { ...habitForm, regionId: habitForm.regionId || null, reminderTime: habitForm.reminderTime || null });
+    await api.post('/habits', { ...habitForm, daysOfWeek: habitForm.daysOfWeek, restDays: Number(habitForm.daysOfWeek.length ? 0 : habitForm.restDays || 0), reminderTimes: habitForm.reminderTimes.filter(Boolean) });
     setHabitModalOpen(false);
-    setHabitForm({ name: '', description: '', difficulty: 'easy', regionId: '', reminderTime: '' });
+    setHabitForm({ name: '', description: '', difficulty: 'easy', regionIds: [], reminderTimes: [], restDays: '0', daysOfWeek: [] });
     await loadAll();
+  };
+
+  const openEditor = (type, item) => {
+    setEditTarget({ type, item });
+    setEditForm({
+      name: item.name || '',
+      description: item.description || '',
+      regionIds: assignedRealmIds(item),
+      daysOfWeek: type === 'habit'
+        ? (Array.isArray(item.days_of_week) ? item.days_of_week.map(Number) : [])
+        : (Array.isArray(item.recurrence_days_of_week) ? item.recurrence_days_of_week.map(Number) : []),
+      reminderTimes: type === 'habit' ? habitReminderTimes(item) : [],
+    });
+  };
+
+  const saveEditedItem = async (event) => {
+    event.preventDefault();
+    if (!editTarget) return;
+    try {
+      if (editTarget.type === 'quest') {
+        const payload = { name: editForm.name, description: editForm.description, regionIds: editForm.regionIds };
+        if (editTarget.item.recurrence_frequency === 'weekly') {
+          if (!editForm.daysOfWeek.length) {
+            pushToast({ tone: 'warn', title: 'Choose Training Days', message: 'A weekly quest needs at least one scheduled weekday.' });
+            return;
+          }
+          payload.recurrence = {
+            frequency: 'weekly',
+            intervalCount: Number(editTarget.item.recurrence_interval_count || 1),
+            daysOfWeek: editForm.daysOfWeek,
+          };
+        }
+        await api.patch(`/quests/${editTarget.item.id}`, payload);
+      } else {
+        await api.patch(`/habits/${editTarget.item.id}`, {
+          name: editForm.name,
+          description: editForm.description,
+          regionIds: editForm.regionIds,
+          daysOfWeek: editForm.daysOfWeek,
+          reminderTimes: editForm.reminderTimes.filter(Boolean),
+        });
+      }
+      setEditTarget(null);
+      await loadAll();
+    } catch (error) {
+      pushToast({ tone: 'warn', title: 'Could Not Save Changes', message: error.message });
+    }
+  };
+
+  const readPlanFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 750_000) {
+      pushToast({ tone: 'warn', title: 'File Too Large', message: 'Choose a JSON plan smaller than 750 KB.' });
+      return;
+    }
+    setPlanJson(await file.text());
+  };
+
+  const importPlan = async (event) => {
+    event.preventDefault();
+    setPlanImporting(true);
+    try {
+      const cleaned = planJson.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+      const plan = JSON.parse(cleaned);
+      if (!plan || Array.isArray(plan) || typeof plan !== 'object') throw new Error('The file must contain a JSON object.');
+      const result = await api.post('/quests/import-plan', plan);
+      setPlanImportOpen(false);
+      setPlanJson('');
+      pushToast({ tone: 'blue', title: 'Plan Imported', message: `${result.questCount} quests and ${result.habitCount} habits added. No rewards were granted.` });
+      await loadAll();
+    } catch (error) {
+      pushToast({ tone: 'warn', title: 'Import Failed', message: error instanceof SyntaxError ? 'The JSON is malformed. Check commas, quotes, and brackets.' : error.message });
+    } finally {
+      setPlanImporting(false);
+    }
+  };
+
+  const downloadPlanTemplate = () => {
+    const blob = new Blob([JSON.stringify({ quests: [], habits: [] }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'bleach-quest-habit-plan.json';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
-    await api.delete(`/quests/${deleteTarget.id}`);
+    await api.delete(`/${deleteTarget.kind === 'habit' ? 'habits' : 'quests'}/${deleteTarget.item.id}`);
     setDeleteTarget(null);
     await loadAll();
   };
 
   const filtered = quests.filter((q) => {
+    const questRealmIds = assignedRealmIds(q);
+    const matchesRealm = realmFilter === 'all'
+      || (realmFilter === 'unassigned' ? questRealmIds.length === 0 : questRealmIds.includes(String(realmFilter)));
+    if (!matchesRealm) return false;
     const matchesSearch =
       !search ||
       q.name.toLowerCase().includes(search.toLowerCase()) ||
       (q.description || '').toLowerCase().includes(search.toLowerCase());
     if (!matchesSearch) return false;
+    if (q.recurrence_frequency === 'weekly' && Array.isArray(q.recurrence_days_of_week)
+      && q.recurrence_days_of_week.length > 0
+      && !q.recurrence_days_of_week.map(Number).includes(currentIstWeekday())) return false;
+    if (q.recurrence_frequency === 'custom' && q.recurrence_next_due_at
+      && istDateKey(q.recurrence_next_due_at) > istDateKey(new Date())) return false;
     if (statusFilter === 'active_all') return q.status !== 'completed';
     return q.status === statusFilter;
   });
+  const realmFilteredHabits = habits.filter((habit) => {
+    const realmIds = assignedRealmIds(habit);
+    return realmFilter === 'all' || (realmFilter === 'unassigned' ? realmIds.length === 0 : realmIds.includes(String(realmFilter)));
+  });
+  const dueHabits = realmFilteredHabits.filter((habit) => habit.is_due);
+  const upcomingHabits = realmFilteredHabits.filter((habit) => !habit.is_due);
 
   const formatDuration = (secs) => {
     const m = Math.floor(secs / 60);
@@ -278,7 +502,11 @@ export function QuestBoardPage() {
             <span className="sys-badge">{q.quest_type === 'daily_main' ? 'Daily Main' : q.quest_type === 'daily_secondary' ? 'Daily Secondary' : q.quest_type === 'side' ? 'Side Quest' : q.quest_type}</span>
             <span className="sys-badge">{q.difficulty}</span>
             <span className="sys-badge sys-badge--gold">+{q.xp_reward} XP</span>
-            {q.recurrence_frequency && <span className="sys-badge sys-badge--purple">{q.recurrence_frequency}</span>}
+            {q.recurrence_frequency && <span className="sys-badge sys-badge--purple">{q.recurrence_frequency === 'weekly' && q.recurrence_days_of_week?.length
+              ? weekdaySummary(q.recurrence_days_of_week)
+              : q.recurrence_frequency === 'custom'
+              ? `Every ${Number(q.recurrence_interval_count || 1) + 1} days`
+              : `Recurring ${q.recurrence_frequency}`}</span>}
             {q.status === 'paused' && <span className="sys-badge sys-badge--warning">PAUSED</span>}
             {q.status === 'completed' && <span className="sys-badge sys-badge--success">COMPLETED</span>}
           </div>
@@ -294,11 +522,8 @@ export function QuestBoardPage() {
               {q.description}
             </div>
           )}
-          {q.realm_name && <div className="system-eyebrow" style={{ marginTop: '5px' }}>Realm: {q.realm_name}</div>}
+          {assignedRealmNames(q).length > 0 && <div className="system-eyebrow" style={{ marginTop: '5px' }}>Realms: {assignedRealmNames(q).join(', ')}</div>}
           {q.due_date && <div style={{ marginTop: 5, fontSize: '.75rem', color: 'var(--gold)' }}>Due {new Date(q.due_date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} IST</div>}
-          <select className="sys-select" aria-label={`Assign ${q.name} to realm`} value={q.region_id || ''} onChange={async (event) => { try { await api.patch(`/quests/${q.id}`, { regionId: event.target.value || null }); await loadAll(); } catch (error) { pushToast({ tone: 'warn', title: 'Could Not Move Quest', message: error.message }); } }} style={{ marginTop: 7, maxWidth: 260, fontSize: '.72rem' }}>
-            <option value="">No realm assigned</option>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
-          </select>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
@@ -320,6 +545,9 @@ export function QuestBoardPage() {
               onChange={(e) => uploadQuestEvidence(q.id, e.target.files?.[0])}
             />
           </label>
+          <button type="button" className="sys-btn sys-btn--ghost" aria-label={`Edit ${q.name}`} title="Edit quest" onClick={() => openEditor('quest', q)} style={{ padding: '6px 9px' }}>
+            <Pencil size={14} />
+          </button>
           <button
             type="button"
             className="sys-btn sys-btn--ghost"
@@ -335,7 +563,7 @@ export function QuestBoardPage() {
           <button
             type="button"
             className="sys-btn sys-btn--danger"
-            onClick={() => setDeleteTarget(q)}
+            onClick={() => setDeleteTarget({ kind: 'quest', item: q })}
             style={{ padding: '6px 9px' }}
             title="Delete Quest"
           >
@@ -399,6 +627,9 @@ export function QuestBoardPage() {
               </h1>
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button type="button" className="sys-btn sys-btn--ghost" onClick={() => setPlanImportOpen(true)}>
+                <Upload size={15} /> Import JSON
+              </button>
               <button type="button" className="sys-btn" onClick={() => setHabitModalOpen(true)}>
                 <Plus size={16} /> New Habit
               </button>
@@ -425,6 +656,17 @@ export function QuestBoardPage() {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
+            <select
+              className="sys-select"
+              style={{ width: 'auto', minWidth: '160px' }}
+              aria-label="Filter quests by realm"
+              value={realmFilter}
+              onChange={(e) => setRealmFilter(e.target.value)}
+            >
+              <option value="all">All Realms</option>
+              <option value="unassigned">Unassigned</option>
+              {regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
+            </select>
             <select
               className="sys-select"
               style={{ width: 'auto', minWidth: '160px' }}
@@ -457,7 +699,7 @@ export function QuestBoardPage() {
             </h2>
           </div>
           <div className="grid-3">
-            {habits.map((h) => (
+            {dueHabits.map((h) => (
               <div
                 key={h.id}
                 style={{
@@ -474,27 +716,41 @@ export function QuestBoardPage() {
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{h.name}</div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                    Streak: <strong style={{ color: 'var(--gold)' }}>{h.current_streak}d</strong> (Best {h.longest_streak}d)
+                    {Number(h.rest_days || 0) > 0 ? <>Streak: <strong style={{ color: 'var(--gold)' }}>{h.current_streak} check-ins</strong> (Best {h.longest_streak})</> : <>Streak: <strong style={{ color: 'var(--gold)' }}>{h.current_streak}d</strong> (Best {h.longest_streak}d)</>}
                   </div>
-                  <select className="sys-select" aria-label={`Assign ${h.name} to realm`} value={h.region_id || ''} onChange={async (event) => { await api.patch(`/habits/${h.id}`, { regionId: event.target.value || null }); await loadAll(); }} style={{ marginTop: 6, maxWidth: 220, fontSize: '.72rem' }}>
-                    <option value="">No realm assigned</option>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}
-                  </select>
+                  <div style={{ marginTop: 4, fontSize: '.72rem', color: 'var(--text-secondary)' }}>
+                    {h.days_of_week?.length ? `Scheduled: ${weekdaySummary(h.days_of_week)}` : Number(h.rest_days || 0) === 0 ? 'Every day' : `Every ${Number(h.rest_days) + 1} days · ${h.rest_days} rest day${Number(h.rest_days) === 1 ? '' : 's'}`}
+                  </div>
+                  {assignedRealmNames(h).length > 0 && <div style={{ marginTop: 4, fontSize: '.72rem', color: 'var(--text-secondary)' }}>Realms: {assignedRealmNames(h).join(', ')}</div>}
                   <div style={{ marginTop: 6, fontSize: '.72rem', color: 'var(--text-secondary)' }}>
-                    {h.reminder_time ? `Reminder: ${h.reminder_time.slice(0, 5)} IST` : 'No timed reminder'}
+                    {habitReminderTimes(h).length ? `Reminders: ${habitReminderTimes(h).join(', ')} IST` : 'No timed reminder'}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className={`sys-btn ${h.completed_today ? 'sys-btn--ghost' : 'sys-btn--primary'}`}
-                  disabled={h.completed_today}
-                  onClick={() => checkInHabit(h)}
-                  style={{ padding: '6px 12px', fontSize: '0.78rem' }}
-                >
-                  {h.completed_today ? 'Done' : 'Check In'}
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, alignItems: 'flex-end' }}>
+                  <button type="button" className="sys-btn sys-btn--ghost" aria-label={`Edit ${h.name}`} title="Edit habit" onClick={() => openEditor('habit', h)} style={{ padding: '6px 8px' }}><Pencil size={14} /></button>
+                  <button type="button" className="sys-btn sys-btn--danger" aria-label={`Delete ${h.name}`} title="Delete habit" onClick={() => setDeleteTarget({ kind: 'habit', item: h })} style={{ padding: '6px 8px' }}><Trash2 size={14} /></button>
+                  <button
+                    type="button"
+                    className={`sys-btn ${h.completed_today ? 'sys-btn--ghost' : 'sys-btn--primary'}`}
+                    disabled={h.completed_today}
+                    onClick={() => checkInHabit(h)}
+                    style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                  >{h.completed_today ? 'Done' : 'Check In'}</button>
+                </div>
               </div>
             ))}
+            {dueHabits.length === 0 && <p style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--text-secondary)', fontSize: '.82rem' }}>
+              No habits are due in this realm filter today.
+            </p>}
           </div>
+          {upcomingHabits.length > 0 && <div style={{ marginTop: 12, padding: '10px 12px', borderRadius: 9, background: 'rgba(18,28,45,.04)', border: '1px solid var(--border-subtle)' }}>
+            <div className="system-eyebrow" style={{ marginBottom: 6 }}>Resting until scheduled day</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+              {upcomingHabits.map((habit) => <span key={habit.id} className="sys-badge">
+                {habit.name} · {formatIstDate(habit.next_due_date)}
+              </span>)}
+            </div>
+          </div>}
         </HoloPanel>
       </ScrollReveal>
 
@@ -536,6 +792,41 @@ export function QuestBoardPage() {
         </div>
       )}
 
+      {/* Model-generated plan JSON import */}
+      <Modal open={planImportOpen} onClose={() => setPlanImportOpen(false)} title="Import Quest & Habit Plan" eyebrow="JSON Plan Import" maxWidth={760}>
+        <form onSubmit={importPlan} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ color: 'var(--text-secondary)', fontSize: '.78rem' }}>Paste model output or load a .json file. The import is all-or-nothing.</span>
+            <div style={{ display: 'flex', gap: 7 }}>
+              <label className="sys-btn sys-btn--ghost" style={{ padding: '6px 9px', cursor: 'pointer', fontSize: '.75rem' }}>
+                <Upload size={14} /> Choose JSON file
+                <input type="file" accept=".json,application/json" onChange={readPlanFile} style={{ display: 'none' }} />
+              </label>
+              <button type="button" className="sys-btn sys-btn--ghost" onClick={downloadPlanTemplate} style={{ padding: '6px 9px', fontSize: '.75rem' }}>
+                <Download size={14} /> Template
+              </button>
+            </div>
+          </div>
+          <textarea
+            className="sys-textarea"
+            rows={16}
+            spellCheck={false}
+            value={planJson}
+            onChange={(event) => setPlanJson(event.target.value)}
+            placeholder={'{\n  "quests": [],\n  "habits": []\n}'}
+            style={{ fontFamily: 'var(--font-mono)', fontSize: '.76rem', lineHeight: 1.5 }}
+            aria-label="Quest and habit plan JSON"
+          />
+          <div style={{ padding: '9px 11px', borderRadius: 8, background: 'rgba(0,0,0,.035)', color: 'var(--text-secondary)', fontSize: '.74rem', lineHeight: 1.55 }}>
+            Use <code>quests</code> and <code>habits</code> arrays. Assign realms with their exact UUIDs in <code>regionIds</code>. Weekly schedules use weekday numbers (Sun 0 through Sat 6); habit reminders use 24-hour IST times. XP and coins are not imported or granted; normal rewards apply when you complete each item.
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <button type="button" className="sys-btn sys-btn--ghost" onClick={() => setPlanImportOpen(false)}>Cancel</button>
+            <button type="submit" className="sys-btn sys-btn--primary" disabled={planImporting || !planJson.trim()}>{planImporting ? 'Importing…' : 'Import plan'}</button>
+          </div>
+        </form>
+      </Modal>
+
       {/* Create Quest Modal */}
       <Modal open={questModalOpen} onClose={() => setQuestModalOpen(false)} title="Create New Quest" eyebrow="Mission Architect">
         <form onSubmit={createQuest} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -568,27 +859,23 @@ export function QuestBoardPage() {
               <option value="story">Campaign Story</option>
             </select>
           </div>
-          {!form.recurrenceFrequency ? (
-            <div className="grid-2">
-              <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
-                Deadline (IST)
-                <input className="sys-input" type="datetime-local" min={toIstDateTimeInput()} value={form.dueAt} onChange={(e) => setForm({ ...form, dueAt: e.target.value })} />
-              </label>
-              <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
-                Remind me
-                <select className="sys-select" value={form.reminderMinutes} onChange={(e) => setForm({ ...form, reminderMinutes: e.target.value })}>
-                  <option value="0">At the deadline</option>
-                  <option value="5">5 minutes before</option>
-                  <option value="10">10 minutes before</option>
-                  <option value="15">15 minutes before</option>
-                  <option value="30">30 minutes before</option>
-                  <option value="60">1 hour before</option>
-                </select>
-              </label>
-            </div>
-          ) : (
-            <p style={{ margin: 0, fontSize: '.75rem', color: 'var(--text-secondary)' }}>One-time deadlines are available for non-recurring quests.</p>
-          )}
+          {(!form.recurrenceFrequency || form.recurrenceFrequency === 'custom') ? <div className="grid-2">
+            <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
+              {form.recurrenceFrequency ? 'First due date & time (IST)' : 'Deadline (IST)'}
+              <input className="sys-input" type="datetime-local" min={toIstDateTimeInput()} value={form.dueAt} onChange={(e) => setForm({ ...form, dueAt: e.target.value })} />
+            </label>
+            <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
+              Remind me
+              <select className="sys-select" value={form.reminderMinutes} onChange={(e) => setForm({ ...form, reminderMinutes: e.target.value })}>
+                <option value="0">At the deadline</option>
+                <option value="5">5 minutes before</option>
+                <option value="10">10 minutes before</option>
+                <option value="15">15 minutes before</option>
+                <option value="30">30 minutes before</option>
+                <option value="60">1 hour before</option>
+              </select>
+            </label>
+          </div> : <p style={{ margin: 0, fontSize: '.75rem', color: 'var(--text-secondary)' }}>One-time deadlines and reminders are available for one-time quests and quests with rest-day schedules.</p>}
           <div className="grid-2">
             <select className="sys-select" value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}>
               <option value="">Life Category (Optional)</option>
@@ -603,7 +890,7 @@ export function QuestBoardPage() {
               ))}
             </select>
           </div>
-          <RealmSelect regions={regions} value={form.regionId} onChange={(regionId) => setForm({ ...form, regionId })} />
+          <RealmMultiPicker regions={regions} value={form.regionIds} onChange={(regionIds) => setForm((prev) => ({ ...prev, regionIds }))} />
           <div className="grid-3">
             <input
               className="sys-input"
@@ -616,16 +903,27 @@ export function QuestBoardPage() {
             />
             <select className="sys-select" value={form.primaryStat} onChange={(e) => setForm({ ...form, primaryStat: e.target.value })}>
               {STAT_META.map((s) => (
-                <option key={s.key} value={s.key}>Primary: {s.label}</option>
+                <option key={s.key} value={s.key}>Primary: {s.label} ({s.meaning})</option>
               ))}
             </select>
             <select className="sys-select" value={form.recurrenceFrequency} onChange={(e) => setForm({ ...form, recurrenceFrequency: e.target.value })}>
               <option value="">One-Time</option>
               <option value="daily">Recurring Daily</option>
-              <option value="weekly">Recurring Weekly</option>
+              <option value="weekly">Selected Weekdays</option>
               <option value="monthly">Recurring Monthly</option>
+              <option value="custom">Repeat with rest days</option>
             </select>
           </div>
+          {form.recurrenceFrequency === 'weekly' && <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            <span style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>Repeat on weekdays</span>
+            <WeekdayPicker value={form.recurrenceDaysOfWeek} onChange={(daysOfWeek) => setForm((prev) => ({ ...prev, recurrenceDaysOfWeek: daysOfWeek }))} label="Quest weekdays" />
+            <span style={{ fontSize: '.72rem', color: 'var(--text-secondary)' }}>This quest appears on each selected weekday and can be completed once per scheduled day.</span>
+          </div>}
+          {form.recurrenceFrequency === 'custom' && <label style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>
+            Rest days between appearances
+            <input className="sys-input" type="number" min="1" max="90" value={form.recurrenceGap} onChange={(e) => setForm({ ...form, recurrenceGap: e.target.value })} />
+            <span style={{ display: 'block', marginTop: 4, fontSize: '.74rem' }}>One rest day means the quest appears Monday, then Wednesday. Its reminder follows each scheduled date.</span>
+          </label>}
           <button type="submit" className="sys-btn sys-btn--primary">
             Deploy Quest
           </button>
@@ -633,7 +931,7 @@ export function QuestBoardPage() {
       </Modal>
 
       {/* Habit Modal */}
-      <Modal open={habitModalOpen} onClose={() => setHabitModalOpen(false)} title="New Daily Habit" eyebrow="Discipline Protocol">
+      <Modal open={habitModalOpen} onClose={() => setHabitModalOpen(false)} title="New Habit Plan" eyebrow="Discipline Protocol">
         <form onSubmit={createHabit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <input
             className="sys-input"
@@ -649,23 +947,48 @@ export function QuestBoardPage() {
             <option value="hard">Hard</option>
           </select>
           <label style={{ fontSize: '.82rem', color: 'var(--text-secondary)' }}>
-            Daily reminder time (IST, optional)
-            <input className="sys-input" type="time" value={habitForm.reminderTime} onChange={(e) => setHabitForm({ ...habitForm, reminderTime: e.target.value })} />
-            <span style={{ display: 'block', marginTop: 4, fontSize: '.74rem' }}>Leave blank for a non-timed habit. Enable Browser Push in Settings to receive the reminder.</span>
+            Reminder times (IST, optional)
+            <ReminderTimesEditor value={habitForm.reminderTimes} onChange={(reminderTimes) => setHabitForm((prev) => ({ ...prev, reminderTimes }))} />
+            <span style={{ display: 'block', marginTop: 4, fontSize: '.74rem' }}>On scheduled weekdays, enable Browser Push in Settings to receive these reminders.</span>
           </label>
-          <RealmSelect regions={regions} value={habitForm.regionId} onChange={(regionId) => setHabitForm({ ...habitForm, regionId })} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            <span style={{ fontSize: '.82rem', color: 'var(--text-secondary)' }}>Weekly plan · choose one or more days</span>
+            <WeekdayPicker value={habitForm.daysOfWeek} onChange={(daysOfWeek) => setHabitForm((prev) => ({ ...prev, daysOfWeek }))} label="Habit weekdays" />
+            <span style={{ fontSize: '.74rem', color: 'var(--text-secondary)' }}>Leave every day unselected to keep this habit due daily. Scheduled habits only appear on selected weekdays.</span>
+          </div>
+          <RealmMultiPicker regions={regions} value={habitForm.regionIds} onChange={(regionIds) => setHabitForm((prev) => ({ ...prev, regionIds }))} />
           <button type="submit" className="sys-btn sys-btn--primary">Create Habit</button>
         </form>
       </Modal>
 
+      {/* Compact editor for existing quests and habits */}
+      <Modal open={Boolean(editTarget)} onClose={() => setEditTarget(null)} title={editTarget?.type === 'habit' ? 'Edit Habit' : 'Edit Quest'} eyebrow="Quick Edit" maxWidth={480}>
+        <form onSubmit={saveEditedItem} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <input className="sys-input" value={editForm.name} onChange={(event) => setEditForm((prev) => ({ ...prev, name: event.target.value }))} minLength={2} maxLength={editTarget?.type === 'habit' ? 160 : 200} required aria-label="Name" />
+          <textarea className="sys-textarea" rows={2} value={editForm.description} onChange={(event) => setEditForm((prev) => ({ ...prev, description: event.target.value }))} maxLength={editTarget?.type === 'habit' ? 600 : 2000} placeholder="Description" aria-label="Description" />
+          <RealmMultiPicker regions={regions} value={editForm.regionIds} onChange={(regionIds) => setEditForm((prev) => ({ ...prev, regionIds }))} />
+          {editTarget?.type === 'habit' && <>
+            <div style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>Scheduled weekdays</div>
+            <WeekdayPicker value={editForm.daysOfWeek} onChange={(daysOfWeek) => setEditForm((prev) => ({ ...prev, daysOfWeek }))} label="Edit habit weekdays" />
+            <div style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>Reminder times (IST)</div>
+            <ReminderTimesEditor value={editForm.reminderTimes} onChange={(reminderTimes) => setEditForm((prev) => ({ ...prev, reminderTimes }))} />
+          </>}
+          {editTarget?.type === 'quest' && editTarget.item.recurrence_frequency === 'weekly' && <>
+            <div style={{ fontSize: '.78rem', color: 'var(--text-secondary)' }}>Scheduled weekdays</div>
+            <WeekdayPicker value={editForm.daysOfWeek} onChange={(daysOfWeek) => setEditForm((prev) => ({ ...prev, daysOfWeek }))} label="Edit quest weekdays" />
+          </>}
+          <button type="submit" className="sys-btn sys-btn--primary">Save changes</button>
+        </form>
+      </Modal>
+
       {/* Delete Confirmation */}
-      <Modal open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} title="Archive Quest?" eyebrow="Confirmation Required" maxWidth={420}>
+      <Modal open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} title={`Delete ${deleteTarget?.kind === 'habit' ? 'habit' : 'quest'}?`} eyebrow="Confirmation Required" maxWidth={420}>
         <p style={{ color: 'var(--text-secondary)' }}>
-          Are you sure you want to archive <strong>{deleteTarget?.name}</strong>? Completed XP history remains intact.
+          Are you sure you want to delete <strong>{deleteTarget?.item?.name}</strong>? Earned rewards and completion history remain intact.
         </p>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
           <button type="button" className="sys-btn sys-btn--ghost" onClick={() => setDeleteTarget(null)}>Cancel</button>
-          <button type="button" className="sys-btn sys-btn--danger" onClick={confirmDelete}>Archive Quest</button>
+          <button type="button" className="sys-btn sys-btn--danger" onClick={confirmDelete}>Delete</button>
         </div>
       </Modal>
     </div>

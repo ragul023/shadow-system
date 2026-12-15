@@ -18,8 +18,8 @@ const BACKUP_TABLES = [
   { key: 'campaignChapters', table: 'campaign_chapters', fields: ['campaign_id','chapter_number','title','description','completion_condition','due_date','operation_duration_hours'], refs: { campaign_id: ['campaigns', true] } },
   { key: 'campaignMissions', table: 'campaign_missions', fields: ['campaign_id','chapter_id','region_id','title','description','sort_order'], refs: { campaign_id: ['campaigns', true], chapter_id: ['campaignChapters', true], region_id: ['worldRegions', false] } },
   { key: 'projects', table: 'projects', fields: ['campaign_id','chapter_id','milestone_id','category_id','region_id','title','description','due_date'], refs: { campaign_id: ['campaigns', false], chapter_id: ['campaignChapters', false], milestone_id: ['goalMilestones', false], category_id: ['categories', false], region_id: ['worldRegions', false] } },
-  { key: 'quests', table: 'quests', fields: ['category_id','campaign_id','chapter_id','milestone_id','project_id','region_id','quest_type','name','description','difficulty','priority','start_date','due_date','estimated_minutes','reminder_minutes'], refs: { category_id: ['categories', false], campaign_id: ['campaigns', false], chapter_id: ['campaignChapters', false], milestone_id: ['goalMilestones', false], project_id: ['projects', false], region_id: ['worldRegions', false] } },
-  { key: 'habits', table: 'habits', fields: ['category_id','region_id','name','description','frequency','target_per_period','difficulty','is_active','reminder_time'], refs: { category_id: ['categories', false], region_id: ['worldRegions', false] } },
+  { key: 'quests', table: 'quests', fields: ['category_id','campaign_id','chapter_id','milestone_id','project_id','region_id','region_ids','quest_type','name','description','difficulty','priority','start_date','due_date','estimated_minutes','reminder_minutes'], refs: { category_id: ['categories', false], campaign_id: ['campaigns', false], chapter_id: ['campaignChapters', false], milestone_id: ['goalMilestones', false], project_id: ['projects', false], region_id: ['worldRegions', false] } },
+  { key: 'habits', table: 'habits', fields: ['category_id','region_id','region_ids','name','description','frequency','target_per_period','difficulty','is_active','reminder_time','reminder_times','days_of_week'], refs: { category_id: ['categories', false], region_id: ['worldRegions', false] } },
   { key: 'reminders', table: 'user_reminders', fields: ['title','notes','due_at','reminder_minutes'], refs: {} },
 ];
 
@@ -105,7 +105,11 @@ async function importOwnedRows(client, userId, bundle, maps) {
       if (missingRequiredReference) continue;
       for (const field of definition.fields) {
         if (Object.hasOwn(values, field) || row[field] === undefined) continue;
-        values[field] = row[field];
+        if (field === 'region_ids') {
+          values[field] = JSON.stringify((row[field] || []).map((regionId) => maps.worldRegions.get(String(regionId))).filter(Boolean));
+        } else {
+          values[field] = ['days_of_week', 'reminder_times'].includes(field) ? JSON.stringify(row[field]) : row[field];
+        }
       }
 
       const columns = Object.keys(values);

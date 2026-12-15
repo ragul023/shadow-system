@@ -270,7 +270,7 @@ export function HeadquartersPage() {
                     transition: 'color 0.2s ease',
                   }}
                 >
-                  {m.label}
+                  {m.label} <small style={{ fontSize: '.68em', color: 'var(--text-secondary)' }}>({m.meaning})</small>
                 </Link>
                 <sup
                   style={{

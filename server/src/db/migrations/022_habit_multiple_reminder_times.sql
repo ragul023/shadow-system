@@ -1,0 +1,2 @@
+ALTER TABLE habits
+  ADD COLUMN IF NOT EXISTS reminder_times JSONB NOT NULL DEFAULT '[]'::jsonb;

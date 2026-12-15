@@ -197,22 +197,36 @@ async function enqueueScheduledEvents() {
     await client.query(
       `WITH clock AS (
          SELECT NOW() AT TIME ZONE 'Asia/Kolkata' AS local_now,
-                (NOW() AT TIME ZONE 'UTC')::date AS utc_date
+                (NOW() AT TIME ZONE 'Asia/Kolkata')::date AS local_date
        )
        INSERT INTO push_notification_events (event_key,user_id,title,body,target_path,scheduled_at)
-       SELECT 'habit:'||h.id||':'||clock.utc_date||':'||TO_CHAR(h.reminder_time,'HH24MI'),
+       SELECT 'habit:'||h.id||':'||clock.local_date||':'||TO_CHAR(reminder.time_value,'HH24MI'),
               h.user_id,'Habit reminder',
               'Time for “'||h.name||'”. Check in when you complete it.',
               '/quests',NOW()
        FROM habits h
        JOIN system_settings ss ON ss.user_id=h.user_id AND ss.notifications_browser=TRUE
        CROSS JOIN clock
-       WHERE h.is_active=TRUE AND h.frequency='daily' AND h.reminder_time IS NOT NULL
-         AND h.reminder_time <= clock.local_now::time
-         AND h.reminder_time > (clock.local_now::time - INTERVAL '10 minutes')
+       CROSS JOIN LATERAL (
+         SELECT reminder_value::time AS time_value
+         FROM jsonb_array_elements_text(
+           CASE
+             WHEN jsonb_array_length(h.reminder_times) > 0 THEN h.reminder_times
+             WHEN h.reminder_time IS NOT NULL THEN jsonb_build_array(TO_CHAR(h.reminder_time,'HH24:MI'))
+             ELSE '[]'::jsonb
+           END
+         ) AS reminder_values(reminder_value)
+       ) reminder
+       WHERE h.is_active=TRUE
+         AND (
+           (jsonb_array_length(h.days_of_week) > 0 AND h.days_of_week @> jsonb_build_array(EXTRACT(DOW FROM clock.local_date)::integer))
+           OR (jsonb_array_length(h.days_of_week) = 0 AND h.next_due_date <= clock.local_date)
+         )
+         AND reminder.time_value <= clock.local_now::time
+         AND reminder.time_value > (clock.local_now::time - INTERVAL '10 minutes')
          AND NOT EXISTS(
            SELECT 1 FROM habit_logs hl
-           WHERE hl.habit_id=h.id AND hl.log_date=clock.utc_date
+           WHERE hl.habit_id=h.id AND hl.log_date=clock.local_date
          )
          AND EXISTS(SELECT 1 FROM web_push_subscriptions s WHERE s.user_id=h.user_id)
        ON CONFLICT(event_key) DO NOTHING`

@@ -1,0 +1,2 @@
+ALTER TABLE habits
+  ADD COLUMN IF NOT EXISTS days_of_week JSONB NOT NULL DEFAULT '[]'::jsonb;
