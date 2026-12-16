@@ -573,8 +573,8 @@ router.post(
         sourceType: 'quest',
         sourceId: quest.id,
         regionIds: rewardRegionIds,
-        xpAmount: calc.xpEarned,
-        coinsAmount: calc.currencyEarned,
+        xpAmount: progression.xpEarned,
+        coinsAmount: progression.goldEarned,
       });
 
       await client.query(
@@ -586,8 +586,8 @@ router.post(
           userId,
           quest.id,
           periodKey,
-          calc.xpEarned,
-          calc.currencyEarned,
+          progression.xpEarned,
+          progression.goldEarned,
           JSON.stringify(calc.statDeltas),
           actualMinutes || quest.actual_minutes || 0,
           qualityRating,
@@ -657,6 +657,9 @@ router.post(
         realmAllocations,
         reward: {
           ...calc,
+          xpEarned: progression.xpEarned,
+          currencyEarned: progression.goldEarned,
+          rewardMultiplier: progression.rewardMultiplier,
           levelState: progression.levelState,
           rankedUp: progression.rankedUp,
           newRank: progression.newRank,

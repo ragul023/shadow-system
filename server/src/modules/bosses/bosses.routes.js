@@ -83,7 +83,7 @@ router.post(
       await client.query(
         `INSERT INTO boss_victories (user_id, boss_id, verification_notes, xp_granted, currency_granted)
          VALUES ($1,$2,$3,$4,$5)`,
-        [userId, boss.id, req.body.verificationNotes, boss.xp_reward, boss.currency_reward]
+        [userId, boss.id, req.body.verificationNotes, progression.xpEarned, progression.goldEarned]
       );
 
       let unlockedItem = null;

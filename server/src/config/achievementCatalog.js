@@ -1,3 +1,5 @@
+import { getAchievementRewards } from './achievementRewards.js';
+
 const milestoneTargets = [1, 2, 3, 5, 8, 10, 15, 20, 30, 50, 75, 100, 150, 250];
 
 const tracks = [
@@ -51,10 +53,10 @@ export const APP_ACTIVITY_ACHIEVEMENTS = tracks.flatMap((track, trackIndex) => {
       description: `Inspired by ${character} and the ${arc} story. ${threshold} ${track.label} earns this record of your real-life progress.`,
       rarity: rarityByTier[tierIndex],
       titleReward: null,
-      xpReward: 0,
-      currencyReward: 0,
+      ...getAchievementRewards(rarityByTier[tierIndex]),
       icon: track.icon,
       criteria: { metric: track.metric, threshold, activity: track.short, tier: Number(number) },
     };
   });
 });
+

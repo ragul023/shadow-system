@@ -28,6 +28,7 @@ export function AchievementReveal({ achievement, open = true, onClose, onClaim, 
         <h2>{achievement.name}</h2>
         <RarityBar rarity={rarity} />
         <p>{achievement.description}</p>
+        <div className="achievement-super-card__condition">REWARD<strong>{Number(achievement.xp_reward || 0).toLocaleString()} XP / {Number(achievement.currency_reward || 0).toLocaleString()} Gold</strong></div>
         {criteria.threshold != null && criteria.activity && <div className="achievement-super-card__condition">VERIFIED ACTIVITY<strong>{Number(criteria.threshold).toLocaleString()} {criteria.activity}</strong></div>}
         <div className="achievement-super-card__footer">
           {achievement.claimed_at ? <span><CheckCircle2 size={16} /> Collected in Gallery</span> : claimable ? <span>Claim this record to add it to your collection.</span> : <span>Unlocked · Awaiting claim</span>}

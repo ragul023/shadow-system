@@ -53,7 +53,7 @@ router.get(
       [userId]
     );
     const { rows: equipped } = await query(
-      `SELECT ei.slot_code, ui.id AS user_inventory_id,
+      `SELECT ei.slot_code, ui.id AS user_inventory_id, ui.upgrade_level,
               ii.code, ii.name, ii.rarity, ii.stat_bonuses, ii.visual_config
        FROM equipped_items ei
        JOIN user_inventory ui ON ui.id = ei.user_inventory_id

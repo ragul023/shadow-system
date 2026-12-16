@@ -224,13 +224,33 @@ export async function grantProgressionRewards(
   );
   const stats = statRows[0];
 
+  const { rows: equipBonuses } = await client.query(
+    `SELECT ii.stat_bonuses, ui.upgrade_level
+     FROM equipped_items ei
+     JOIN user_inventory ui ON ui.id = ei.user_inventory_id
+     JOIN inventory_items ii ON ii.id = ui.item_id
+     WHERE ei.user_id = $1`,
+    [userId]
+  );
+  let equipmentBonusTotal = 0;
+  for (const row of equipBonuses) {
+    const upgradeMultiplier = 1 + (row.upgrade_level || 0) * 0.15;
+    for (const value of Object.values(row.stat_bonuses || {})) {
+      equipmentBonusTotal += Number(value || 0) * upgradeMultiplier;
+    }
+  }
+  // Each equipped stat point adds 1% to earned XP and Gold, up to a 50% cap.
+  const rewardMultiplier = 1 + Math.min(0.5, Math.max(0, equipmentBonusTotal) * 0.01);
+  const rewardedXp = Math.floor(Number(xpAmount || 0) * rewardMultiplier);
+  const rewardedGold = Math.floor(Number(goldAmount || 0) * rewardMultiplier);
+
   const levelState = applyXpToLevelState(
     hunter.level,
     hunter.current_xp,
     hunter.total_xp,
-    Math.max(0, xpAmount)
+    Math.max(0, rewardedXp)
   );
-  const nextGold = Math.max(0, Number(hunter.gold) + Math.floor(goldAmount));
+  const nextGold = Math.max(0, Number(hunter.gold) + rewardedGold);
 
   // Update stats and log stat_history
   const updatedStats = { ...stats };
@@ -286,23 +306,7 @@ export async function grantProgressionRewards(
   const nextBossesDefeated =
     (hunter.total_bosses_defeated || 0) + (incrementBossCount ? 1 : 0);
 
-  // Evaluate equipment & shadow army bonuses for overall power
-  const { rows: equipBonuses } = await client.query(
-    `SELECT ii.stat_bonuses, ui.upgrade_level
-     FROM equipped_items ei
-     JOIN user_inventory ui ON ui.id = ei.user_inventory_id
-     JOIN inventory_items ii ON ii.id = ui.item_id
-     WHERE ei.user_id = $1`,
-    [userId]
-  );
-  let equipmentBonusTotal = 0;
-  for (const row of equipBonuses) {
-    const mult = 1 + (row.upgrade_level || 0) * 0.15;
-    for (const val of Object.values(row.stat_bonuses || {})) {
-      equipmentBonusTotal += Number(val || 0) * mult;
-    }
-  }
-
+  // Equipped stat bonuses also feed overall power.
   const { rows: shadowRows } = await client.query(
     `SELECT COALESCE(SUM(ss.power_rating), 0) AS shadow_power
      FROM user_shadow_army usa
@@ -392,7 +396,7 @@ export async function grantProgressionRewards(
     ]
   );
 
-  if (xpAmount > 0) {
+  if (rewardedXp > 0) {
     await client.query(
       `INSERT INTO xp_transactions (
          user_id, hunter_id, amount, balance_after_total, source_type, source_id, idempotency_key, reason, metadata, region_id
@@ -400,7 +404,7 @@ export async function grantProgressionRewards(
       [
         userId,
         hunter.id,
-        xpAmount,
+        rewardedXp,
         levelState.totalXp,
         sourceType,
         sourceId,
@@ -412,7 +416,7 @@ export async function grantProgressionRewards(
     );
   }
 
-  if (goldAmount !== 0) {
+  if (rewardedGold !== 0) {
     await client.query(
       `INSERT INTO currency_transactions (
          user_id, hunter_id, amount, balance_after, source_type, source_id, idempotency_key, reason, region_id
@@ -420,7 +424,7 @@ export async function grantProgressionRewards(
       [
         userId,
         hunter.id,
-        goldAmount,
+        rewardedGold,
         nextGold,
         sourceType,
         sourceId,
@@ -475,8 +479,9 @@ export async function grantProgressionRewards(
 
   return {
     duplicate: false,
-    xpEarned: xpAmount,
-    goldEarned: goldAmount,
+    xpEarned: rewardedXp,
+    goldEarned: rewardedGold,
+    rewardMultiplier,
     statDeltas,
     levelState,
     overallPower,

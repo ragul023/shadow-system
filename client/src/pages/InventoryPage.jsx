@@ -52,6 +52,12 @@ export function InventoryPage() {
   const equipped = hunterData?.equipped || [];
   const owned = inventory.owned;
   const ownedZanpakuto = owned.filter((item) => item.slot_code === 'zanpakuto').length;
+  const equippedStatBonus = equipped.reduce((total, item) => {
+    const itemBonus = Object.values(item.stat_bonuses || {}).reduce((sum, value) => sum + Number(value || 0), 0);
+    return total + itemBonus * (1 + Number(item.upgrade_level || 0) * 0.15);
+  }, 0);
+  const rewardBonusPercent = Math.min(50, Math.max(0, equippedStatBonus));
+  const rewardBonusLabel = Number.isInteger(rewardBonusPercent) ? String(rewardBonusPercent) : rewardBonusPercent.toFixed(1);
 
   return (
     <div className="zanpakuto-page">
@@ -67,7 +73,7 @@ export function InventoryPage() {
       </header>
 
       <HoloPanel variant="shadow">
-        <div className="zanpakuto-section-heading"><div><div className="system-eyebrow">Four release channels</div><h2 className="system-title">Equipped Loadout</h2></div><span className="sys-badge">Exactly 4 slots</span></div>
+        <div className="zanpakuto-section-heading"><div><div className="system-eyebrow">Four release channels</div><h2 className="system-title">Equipped Loadout</h2></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><span className="sys-badge">Exactly 4 slots</span><span className="sys-badge sys-badge--gold">+{rewardBonusLabel}% XP / Gold</span></div></div>
         <div className="zan-loadout-grid">
           {CORE_SLOTS.map(([slot, label, hint]) => {
             const current = equipped.find((item) => item.slot_code === slot);

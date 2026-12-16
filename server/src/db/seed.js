@@ -4,6 +4,7 @@ import { pool, withTransaction } from '../config/database.js';
 import { DEFAULT_RANKS } from '../config/progression.js';
 import { BLEACH_INCURSION_PATHS, INCURSION_INSTANCE_TYPES } from '../config/bleachIncursionPaths.js';
 import { APP_ACTIVITY_ACHIEVEMENTS } from '../config/achievementCatalog.js';
+import { getAchievementRewards } from '../config/achievementRewards.js';
 
 const EQUIPMENT_SLOTS = [
   { code: 'main_weapon', name: 'Main Weapon', sortOrder: 1 },
@@ -549,17 +550,20 @@ export async function runSeeds() {
     }
 
     console.log('[SEED] Upserting achievements...');
-    const achievementSeeds = [...ACHIEVEMENTS, ...APP_ACTIVITY_ACHIEVEMENTS].map((ach) => ({
-      code: ach.code,
-      name: ach.name,
-      description: ach.description,
-      rarity: ach.rarity,
-      title_reward: ach.titleReward,
-      xp_reward: ach.xpReward,
-      currency_reward: ach.currencyReward,
-      icon: ach.icon,
-      criteria: ach.criteria,
-    }));
+    const achievementSeeds = [...ACHIEVEMENTS, ...APP_ACTIVITY_ACHIEVEMENTS].map((ach) => {
+      const rewards = getAchievementRewards(ach.rarity);
+      return {
+        code: ach.code,
+        name: ach.name,
+        description: ach.description,
+        rarity: ach.rarity,
+        title_reward: ach.titleReward,
+        xp_reward: rewards.xpReward,
+        currency_reward: rewards.currencyReward,
+        icon: ach.icon,
+        criteria: ach.criteria,
+      };
+    });
     await client.query(
       `INSERT INTO achievements (
          code,name,description,rarity,title_reward,xp_reward,currency_reward,icon,criteria

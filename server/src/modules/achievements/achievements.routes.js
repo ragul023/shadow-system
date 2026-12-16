@@ -5,6 +5,7 @@ import { requireAuth } from '../../middleware/auth.js';
 import { verifyCsrf } from '../../middleware/csrf.js';
 import { AppError, asyncHandler, ok } from '../../utils/http.js';
 import { evaluateAchievements } from '../../services/achievementEvaluator.js';
+import { grantProgressionRewards } from '../../services/progressionEngine.js';
 
 const router = express.Router();
 router.use(requireAuth, verifyCsrf);
@@ -26,6 +27,33 @@ router.get(
 router.get('/pending', asyncHandler(async (req, res) => {
   const pending = await withTransaction(async (client) => {
     await evaluateAchievements(client, req.auth.userId);
+
+    // Older versions marked achievements as claimed without issuing their configured
+    // XP/Gold. Backfill those claims once, using a stable ledger key per unlock.
+    const { rows: previouslyClaimed } = await client.query(
+      `SELECT a.*, au.id AS unlock_id
+       FROM achievements a
+       JOIN achievement_unlocks au ON au.achievement_id=a.id
+       WHERE au.user_id=$1 AND au.claimed_at IS NOT NULL
+       AND NOT EXISTS (
+         SELECT 1 FROM xp_transactions xt
+         WHERE xt.idempotency_key='achievement:' || au.id::text
+       )`,
+      [req.auth.userId]
+    );
+    for (const achievement of previouslyClaimed) {
+      await grantProgressionRewards(client, {
+        userId: req.auth.userId,
+        xpAmount: achievement.xp_reward,
+        goldAmount: achievement.currency_reward,
+        sourceType: 'achievement',
+        sourceId: achievement.id,
+        idempotencyKey: `achievement:${achievement.unlock_id}`,
+        reason: `Achievement reward: ${achievement.name}`,
+        metadata: { achievementId: achievement.id, achievementCode: achievement.code },
+      });
+    }
+
     const { rows } = await client.query(
       `SELECT a.*, au.id AS unlock_id, au.unlocked_at
        FROM achievements a
@@ -54,7 +82,18 @@ router.post('/:id/claim', asyncHandler(async (req, res) => {
       'SELECT * FROM achievements WHERE id=$1',
       [rows[0].achievement_id]
     );
-    return { ...achievementRows[0], ...rows[0] };
+    const achievement = achievementRows[0];
+    const reward = await grantProgressionRewards(client, {
+      userId: req.auth.userId,
+      xpAmount: achievement.xp_reward,
+      goldAmount: achievement.currency_reward,
+      sourceType: 'achievement',
+      sourceId: achievement.id,
+      idempotencyKey: `achievement:${rows[0].id}`,
+      reason: `Achievement reward: ${achievement.name}`,
+      metadata: { achievementId: achievement.id, achievementCode: achievement.code },
+    });
+    return { ...achievement, ...rows[0], reward };
   });
   return ok(res, result);
 }));

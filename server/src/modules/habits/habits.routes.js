@@ -200,10 +200,6 @@ router.post(
       }
 
       await client.query(
-        `INSERT INTO habit_logs (user_id, habit_id, log_date, xp_granted) VALUES ($1,$2,$3,$4)`,
-        [req.auth.userId, habit.id, today, xp]
-      );
-      await client.query(
         `UPDATE habits SET current_streak = $2, longest_streak = $3, next_due_date = $4, updated_at = NOW() WHERE id = $1`,
         [habit.id, nextStreak, nextLongest, daysOfWeek.length
           ? nextScheduledDate(today, daysOfWeek)
@@ -222,6 +218,10 @@ router.post(
         idempotencyKey,
         reason: `Habit check-in: ${habit.name}`,
       });
+      await client.query(
+        'INSERT INTO habit_logs (user_id, habit_id, log_date, xp_granted) VALUES ($1,$2,$3,$4)',
+        [req.auth.userId, habit.id, today, reward.xpEarned]
+      );
       const realmAllocations = await allocateRewardAcrossRealms(client, {
         userId: req.auth.userId,
         idempotencyKey,
@@ -230,8 +230,8 @@ router.post(
         regionIds: Array.isArray(habit.region_ids) && habit.region_ids.length
           ? habit.region_ids
           : (habit.region_id ? [habit.region_id] : []),
-        xpAmount: xp,
-        coinsAmount: 10,
+        xpAmount: reward.xpEarned,
+        coinsAmount: reward.goldEarned,
       });
       const achievements = await evaluateAchievements(client, req.auth.userId);
       return { habitId: habit.id, currentStreak: nextStreak, longestStreak: nextLongest, reward, realmAllocations, achievements };
