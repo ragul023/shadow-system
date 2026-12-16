@@ -62,9 +62,33 @@ function weekdaySummary(days = []) {
 
 function habitReminderTimes(habit) {
   if (Array.isArray(habit?.reminder_times) && habit.reminder_times.length) {
-    return habit.reminder_times.map((time) => String(time).slice(0, 5));
+    return habit.reminder_times.map((time) => String(time).slice(0, 5)).sort();
   }
   return habit?.reminder_time ? [String(habit.reminder_time).slice(0, 5)] : [];
+}
+
+function compareByReminderTime(a, b, getTime) {
+  const aTime = getTime(a);
+  const bTime = getTime(b);
+  if (aTime == null && bTime != null) return 1;
+  if (aTime != null && bTime == null) return -1;
+  if (aTime != null && bTime != null && aTime !== bTime) return aTime < bTime ? -1 : 1;
+  return String(a.name || '').localeCompare(String(b.name || ''));
+}
+
+function questReminderTimestamp(quest) {
+  const dueAt = quest.due_date || quest.recurrence_next_due_at;
+  if (!dueAt) return null;
+  const timestamp = new Date(dueAt).getTime();
+  if (!Number.isFinite(timestamp)) return null;
+  return timestamp - Number(quest.reminder_minutes || 0) * 60_000;
+}
+
+function habitReminderSortTime(habit) {
+  const firstTime = habitReminderTimes(habit)[0];
+  if (!firstTime) return null;
+  const [hours, minutes] = firstTime.split(':').map(Number);
+  return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : null;
 }
 
 function ReminderTimesEditor({ value = [], onChange }) {
@@ -468,11 +492,11 @@ export function QuestBoardPage() {
       && istDateKey(q.recurrence_next_due_at) > istDateKey(new Date())) return false;
     if (statusFilter === 'active_all') return q.status !== 'completed';
     return q.status === statusFilter;
-  });
+  }).sort((a, b) => compareByReminderTime(a, b, questReminderTimestamp));
   const realmFilteredHabits = habits.filter((habit) => {
     const realmIds = assignedRealmIds(habit);
     return realmFilter === 'all' || (realmFilter === 'unassigned' ? realmIds.length === 0 : realmIds.includes(String(realmFilter)));
-  });
+  }).sort((a, b) => compareByReminderTime(a, b, habitReminderSortTime));
   const dueHabits = realmFilteredHabits.filter((habit) => habit.is_due);
   const upcomingHabits = realmFilteredHabits.filter((habit) => !habit.is_due);
 

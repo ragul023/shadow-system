@@ -11,6 +11,7 @@
     "migrate": "node src/db/migrate.js",
     "auth:reset-password": "node src/scripts/reset-password.js",
     "auth:reset-data": "node src/scripts/reset-owner-data.js",
+    "progress:reset": "node src/scripts/reset-owner-progress.js",
     "auth:create-account": "node src/scripts/create-account.js",
     "seed": "node src/db/seed.js",
     "db:init": "node src/db/init.js",
